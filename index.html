@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Shark Mindset — Survivor Point Tracker</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f9fafb;
+      --border: #e5e7eb;
+      --text: #111827;
+      --muted: #6b7280;
+      --accent: #0f172a;
+      --danger: #dc2626;
+      --success: #16a34a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .logo-slot {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px dashed #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      color: var(--muted);
+      background: var(--surface);
+      flex-shrink: 0;
+    }
+    .brand h1 {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .brand span {
+      font-size: 12px;
+      color: var(--muted);
+      display: block;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: background 0.15s, transform 0.1s;
+    }
+    button:hover { background: var(--surface); }
+    button:active { transform: scale(0.97); }
+    button.primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    button.primary:hover { opacity: 0.9; }
+    button.danger-outline {
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+    button.danger-outline:hover { background: #fef2f2; }
+
+    /* Nav Tabs */
+    nav {
+      display: flex;
+      gap: 4px;
+      padding: 8px 20px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      overflow-x: auto;
+    }
+    nav button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    nav button.active {
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    /* Main Container */
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Event Animation Bar */
+    .event-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      align-items: center;
+    }
+    .event-bar-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-right: 6px;
+    }
+    .event-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      padding: 8px 12px;
+    }
+
+    /* Leaderboard Grid */
+    .leaderboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+    .lb-card {
+      border: 1px solid var(--border);
+      border-top: 6px solid #0f172a;
+      border-radius: 14px;
+      padding: 20px;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 8px;
+      position: relative;
+      transition: transform 0.25s ease;
+    }
+    .rank-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      background: var(--surface);
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+    .tribe-logo-slot {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: 1px dashed #cbd5e1;
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      margin-top: 8px;
+    }
+    .lb-name {
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .lb-score {
+      font-size: 52px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      margin: 4px 0;
+    }
+    .lb-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    /* Add Points Controller Grid */
+    .controller-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .preset-editor {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .preset-editor input {
+      width: 56px;
+      padding: 6px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .teams-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 14px;
+    }
+    .team-card {
+      border: 1px solid var(--border);
+      border-left: 6px solid #0f172a;
+      border-radius: 12px;
+      padding: 16px;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .team-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .team-name-input {
+      font-size: 17px;
+      font-weight: 700;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      padding: 4px 6px;
+      width: 100%;
+      background: transparent;
+      color: var(--text);
+    }
+    .team-name-input:focus {
+      outline: none;
+      border-color: var(--border);
+      background: var(--surface);
+    }
+    .team-score-pill {
+      font-size: 24px;
+      font-weight: 800;
+      padding: 2px 10px;
+      border-radius: 8px;
+      background: var(--surface);
+      min-width: 60px;
+      text-align: center;
+    }
+    .preset-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .btn-add {
+      background: #f0fdf4;
+      color: #166534;
+      border-color: #bbf7d0;
+      padding: 10px 4px;
+      font-size: 14px;
+    }
+    .btn-add:hover { background: #dcfce7; }
+    .btn-sub {
+      background: #fef2f2;
+      color: #991b1b;
+      border-color: #fecaca;
+      padding: 8px 4px;
+      font-size: 13px;
+    }
+    .btn-sub:hover { background: #fee2e2; }
+    .custom-row {
+      display: flex;
+      gap: 6px;
+    }
+    .custom-row input {
+      flex: 1;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+    }
+
+    /* Simple Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      font-size: 14px;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      background: var(--surface);
+      font-weight: 700;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+    td input {
+      width: 100%;
+      border: 1px solid transparent;
+      background: transparent;
+      padding: 4px;
+      font-size: 14px;
+      border-radius: 4px;
+    }
+    td input:focus {
+      outline: none;
+      border-color: var(--border);
+      background: var(--surface);
+    }
+
+    /* TV Mode Overrides */
+    body.tv-mode nav,
+    body.tv-mode .event-bar,
+    body.tv-mode .header-actions .hide-in-tv,
+    body.tv-mode #tab-add,
+    body.tv-mode #tab-menu,
+    body.tv-mode #tab-apex,
+    body.tv-mode #tab-idols {
+      display: none !important;
+    }
+    body.tv-mode #tab-leaderboard {
+      display: block !important;
+    }
+    body.tv-mode main {
+      max-width: 1400px;
+      padding: 36px 28px;
+    }
+    body.tv-mode .lb-card {
+      padding: 34px 20px;
+      border-top-width: 10px;
+    }
+    body.tv-mode .lb-score {
+      font-size: 76px;
+    }
+    body.tv-mode .lb-name {
+      font-size: 24px;
+    }
+    body.tv-mode .tribe-logo-slot {
+      width: 76px;
+      height: 76px;
+      font-size: 32px;
+    }
+
+    /* Full-Screen Event Animation Overlay */
+    #overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.94);
+      color: #ffffff;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      z-index: 100;
+      padding: 24px;
+      cursor: pointer;
+    }
+    #overlay.show {
+      display: flex;
+      animation: fadeIn 0.25s ease;
+    }
+    .overlay-icon {
+      font-size: 88px;
+      margin-bottom: 16px;
+      animation: popBounce 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .overlay-title {
+      font-size: clamp(36px, 6vw, 68px);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+      animation: slideUp 0.45s ease;
+    }
+    .overlay-sub {
+      font-size: clamp(18px, 2.5vw, 28px);
+      color: #cbd5e1;
+      margin-top: 12px;
+      animation: slideUp 0.55s ease;
+    }
+    .overlay-hint {
+      position: absolute;
+      bottom: 24px;
+      font-size: 13px;
+      color: #94a3b8;
+    }
+
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes popBounce {
+      0% { transform: scale(0.3); opacity: 0; }
+      60% { transform: scale(1.15); opacity: 1; }
+      100% { transform: scale(1); }
+    }
+    @keyframes slideUp {
+      from { transform: translateY(24px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="logo-slot" title="Logo slot">🦈</div>
+      <div>
+        <h1>Shark Mindset</h1>
+        <span>Survivor Point Tracker</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="hide-in-tv" onclick="undoLast()">Undo</button>
+      <button class="primary" onclick="openTVWindow()">AirPlay / TV</button>
+      <button id="toggleTvBtn" onclick="toggleTVMode()">TV View</button>
+    </div>
+  </header>
+
+  <nav>
+    <button class="active" onclick="switchTab('leaderboard', this)">Leaderboard</button>
+    <button onclick="switchTab('add', this)">Add Points</button>
+    <button onclick="switchTab('menu', this)">Point Menu</button>
+    <button onclick="switchTab('apex', this)">Apex Predators</button>
+    <button onclick="switchTab('idols', this)">Idols</button>
+  </nav>
+
+  <main>
+    <!-- LEADERBOARD -->
+    <section id="tab-leaderboard" class="tab-panel active">
+      <div class="event-bar">
+        <span class="event-bar-label">TV Events</span>
+        <button class="event-btn" onclick="triggerEvent('buffs')">🧣 Drop Your Buffs</button>
+        <button class="event-btn" onclick="triggerEvent('tribal')">🔥 Tribal Council</button>
+        <button class="event-btn" onclick="triggerImmunityPicker()">🛡️ Immunity Winner</button>
+        <button class="event-btn" onclick="triggerEvent('idol')">🦷 Hidden Idol Played</button>
+        <button class="event-btn" onclick="triggerEvent('merge')">🌊 The Merge</button>
+      </div>
+      <div id="leaderboardGrid" class="leaderboard-grid"></div>
+    </section>
+
+    <!-- ADD POINTS -->
+    <section id="tab-add" class="tab-panel">
+      <div class="controller-toolbar">
+        <div class="preset-editor">
+          <strong>Quick Buttons:</strong>
+          <input type="number" id="p0" onchange="updatePresets()" />
+          <input type="number" id="p1" onchange="updatePresets()" />
+          <input type="number" id="p2" onchange="updatePresets()" />
+          <input type="number" id="p3" onchange="updatePresets()" />
+        </div>
+        <button class="danger-outline" onclick="resetScores()">Reset All Scores</button>
+      </div>
+      <div id="teamsGrid" class="teams-grid"></div>
+    </section>
+
+    <!-- POINT MENU -->
+    <section id="tab-menu" class="tab-panel">
+      <table>
+        <thead>
+          <tr><th>Event</th><th>Points</th><th>Notes</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Shark Bite Do-Now</strong></td><td>+2</td><td>100% Shiver ready + correct answer</td></tr>
+          <tr><td><strong>Vocab / Grammar Catch</strong></td><td>+1</td><td>Max 3 per Shiver per day</td></tr>
+          <tr><td><strong>100% Prep</strong></td><td>+3</td><td>Whole Shiver turns in work on time</td></tr>
+          <tr><td><strong>Book Worm Bonus</strong></td><td>+5</td><td>Finished book + quick check</td></tr>
+          <tr><td><strong>Challenge — 1st Place</strong></td><td>+15</td><td>Immunity from Tribal Council</td></tr>
+          <tr><td><strong>Challenge — 2nd Place</strong></td><td>+10</td><td>Safe from Tribal Council</td></tr>
+          <tr><td><strong>Challenge — 3rd Place</strong></td><td>+5</td><td>—</td></tr>
+          <tr><td><strong>Challenge — 4th/5th/6th</strong></td><td>+2</td><td>Participation / Shark Mindset</td></tr>
+          <tr><td><strong>Hidden Shark Tooth Idol</strong></td><td>Varies</td><td>Double challenge, steal 10, or block penalty</td></tr>
+          <tr><td><strong>Tribal Council Penalty</strong></td><td>-5</td><td>Missed Redemption Question</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- APEX PREDATORS -->
+    <section id="tab-apex" class="tab-panel">
+      <table id="apexTable">
+        <thead>
+          <tr><th>Student</th><th>Challenge</th><th>Bonus</th><th>Idols</th><th>Total</th></tr>
+        </thead>
+        <tbody id="apexBody"></tbody>
+      </table>
+    </section>
+
+    <!-- IDOLS -->
+    <section id="tab-idols" class="tab-panel">
+      <table>
+        <thead>
+          <tr><th>#</th><th>Location / Trigger</th><th>Found By</th><th>Power Used On</th></tr>
+        </thead>
+        <tbody id="idolsBody"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <!-- EVENT ANIMATION OVERLAY -->
+  <div id="overlay" onclick="dismissOverlay(true)">
+    <div id="overlayIcon" class="overlay-icon">🔥</div>
+    <div id="overlayTitle" class="overlay-title">Tribal Council</div>
+    <div id="overlaySub" class="overlay-sub">Time to face the vote.</div>
+    <div class="overlay-hint">Tap anywhere or press ESC to dismiss</div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'shark_mindset_tracker_v2';
+    const channel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('shark_mindset_sync') : null;
+
+    const defaultState = {
+      presets: [1, 2, 5, 15],
+      teams: [
+        { id: 1, name: 'Great Whites', color: '#0ea5e9', score: 0, icon: '🦈' },
+        { id: 2, name: 'Hammerheads', color: '#8b5cf6', score: 0, icon: '🦈' },
+        { id: 3, name: 'Makos', color: '#10b981', score: 0, icon: '🦈' },
+        { id: 4, name: 'Tiger Sharks', color: '#f59e0b', score: 0, icon: '🦈' },
+        { id: 5, name: 'Bull Sharks', color: '#ef4444', score: 0, icon: '🦈' },
+        { id: 6, name: 'Blacktips', color: '#64748b', score: 0, icon: '🦈' }
+      ],
+      history: [],
+      apex: Array.from({ length: 6 }, () => ({ name: '', chal: '', bonus: '', idol: '', total: '' })),
+      idols: Array.from({ length: 3 }, (_, i) => ({ num: i + 1, loc: '', by: '', used: '' }))
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) return Object.assign({}, defaultState, JSON.parse(saved));
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(defaultState));
+    }
+
+    function saveState(broadcast = true) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (broadcast && channel) channel.postMessage({ type: 'SYNC', state });
+    }
+
+    // Sync listener for dual-view TV window
+    if (channel) {
+      channel.onmessage = (e) => {
+        if (e.data.type === 'SYNC') {
+          state = e.data.state;
+          renderAll();
+        } else if (e.data.type === 'EVENT') {
+          showOverlay(e.data.payload);
+        } else if (e.data.type === 'DISMISS') {
+          dismissOverlay(false);
+        }
+      };
+    }
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === STORAGE_KEY) {
+        state = loadState();
+        renderAll();
+      }
+    });
+
+    function switchTab(id, btn) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + id).classList.add('active');
+      if (btn) btn.classList.add('active');
+    }
+
+    function changeScore(id, delta) {
+      const team = state.teams.find(t => t.id === id);
+      if (!team || isNaN(delta) || delta === 0) return;
+      state.history.push({ id, delta });
+      team.score += delta;
+      saveState();
+      renderLeaderboard();
+      renderTeams();
+    }
+
+    function applyCustom(id) {
+      const input = document.getElementById('custom-' + id);
+      const val = parseInt(input.value, 10);
+      if (!isNaN(val) && val !== 0) {
+        changeScore(id, val);
+        input.value = '';
+      }
+    }
+
+    function renameTeam(id, newName) {
+      const team = state.teams.find(t => t.id === id);
+      if (!team) return;
+      team.name = newName || 'Team ' + id;
+      saveState();
+      renderLeaderboard();
+    }
+
+    function undoLast() {
+      const last = state.history.pop();
+      if (!last) return;
+      const team = state.teams.find(t => t.id === last.id);
+      if (team) team.score -= last.delta;
+      saveState();
+      renderLeaderboard();
+      renderTeams();
+    }
+
+    function updatePresets() {
+      state.presets = [0, 1, 2, 3].map(i => parseInt(document.getElementById('p' + i).value, 10) || 1);
+      saveState();
+      renderTeams();
+    }
+
+    function resetScores() {
+      if (!confirm('Reset all team scores to 0?')) return;
+      state.teams.forEach(t => t.score = 0);
+      state.history = [];
+      saveState();
+      renderAll();
+    }
+
+    function renderLeaderboard() {
+      const grid = document.getElementById('leaderboardGrid');
+      const sorted = [...state.teams].sort((a, b) => b.score - a.score);
+      grid.innerHTML = sorted.map((t, idx) => `
+        <div class="lb-card" style="border-top-color: ${t.color}">
+          <span class="rank-badge">#${idx + 1}</span>
+          <div class="tribe-logo-slot" title="Logo slot">${t.icon}</div>
+          <div class="lb-name">${escapeHtml(t.name)}</div>
+          <div class="lb-score" style="color: ${t.color}">${t.score}</div>
+          <div class="lb-label">Points</div>
+        </div>
+      `).join('');
+    }
+
+    function renderTeams() {
+      [0, 1, 2, 3].forEach(i => {
+        const el = document.getElementById('p' + i);
+        if (el) el.value = state.presets[i];
+      });
+      const grid = document.getElementById('teamsGrid');
+      grid.innerHTML = state.teams.map(t => `
+        <div class="team-card" style="border-left-color: ${t.color}">
+          <div class="team-header">
+            <input class="team-name-input" value="${escapeHtml(t.name)}" onchange="renameTeam(${t.id}, this.value)" />
+            <div class="team-score-pill" style="color: ${t.color}">${t.score}</div>
+          </div>
+          <div class="preset-row">
+            ${state.presets.map(p => `<button class="btn-add" onclick="changeScore(${t.id}, ${p})">+${p}</button>`).join('')}
+          </div>
+          <div class="preset-row">
+            ${state.presets.map(p => `<button class="btn-sub" onclick="changeScore(${t.id}, ${-p})">-${p}</button>`).join('')}
+          </div>
+          <div class="custom-row">
+            <input type="number" id="custom-${t.id}" placeholder="Custom (+/-)" />
+            <button class="primary" onclick="applyCustom(${t.id})">Apply</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderTables() {
+      document.getElementById('apexBody').innerHTML = state.apex.map((r, i) => `
+        <tr>
+          <td><input value="${escapeHtml(r.name)}" onchange="state.apex[${i}].name=this.value;saveState()" placeholder="Name" /></td>
+          <td><input value="${escapeHtml(r.chal)}" onchange="state.apex[${i}].chal=this.value;saveState()" placeholder="0" /></td>
+          <td><input value="${escapeHtml(r.bonus)}" onchange="state.apex[${i}].bonus=this.value;saveState()" placeholder="0" /></td>
+          <td><input value="${escapeHtml(r.idol)}" onchange="state.apex[${i}].idol=this.value;saveState()" placeholder="—" /></td>
+          <td><input value="${escapeHtml(r.total)}" onchange="state.apex[${i}].total=this.value;saveState()" placeholder="0" /></td>
+        </tr>
+      `).join('');
+
+      document.getElementById('idolsBody').innerHTML = state.idols.map((r, i) => `
+        <tr>
+          <td><strong>#${r.num}</strong></td>
+          <td><input value="${escapeHtml(r.loc)}" onchange="state.idols[${i}].loc=this.value;saveState()" placeholder="Location" /></td>
+          <td><input value="${escapeHtml(r.by)}" onchange="state.idols[${i}].by=this.value;saveState()" placeholder="Student" /></td>
+          <td><input value="${escapeHtml(r.used)}" onchange="state.idols[${i}].used=this.value;saveState()" placeholder="Power used" /></td>
+        </tr>
+      `).join('');
+    }
+
+    function renderAll() {
+      renderLeaderboard();
+      renderTeams();
+      renderTables();
+    }
+
+    /* TV Mode & AirPlay */
+    function openTVWindow() {
+      const url = new URL(window.location.href);
+      url.searchParams.set('mode', 'tv');
+      window.open(url.toString(), 'SharkTV', 'width=1280,height=720');
+      switchTab('add', document.querySelectorAll('nav button')[1]);
+    }
+
+    function toggleTVMode() {
+      document.body.classList.toggle('tv-mode');
+      document.getElementById('toggleTvBtn').textContent =
+        document.body.classList.contains('tv-mode') ? 'Exit TV' : 'TV View';
+    }
+
+    /* Event Animations */
+    const EVENTS = {
+      buffs: { icon: '🧣', title: 'Drop Your Buffs', sub: 'New tribes. New alliances.' },
+      tribal: { icon: '🔥', title: 'Tribal Council', sub: 'Time to face the vote.' },
+      idol: { icon: '🦷', title: 'Hidden Idol Played', sub: 'The game just changed.' },
+      merge: { icon: '🌊', title: 'The Merge', sub: 'One tribe. Every shark for themselves.' }
+    };
+
+    function triggerEvent(key) {
+      const payload = EVENTS[key];
+      showOverlay(payload);
+      if (channel) channel.postMessage({ type: 'EVENT', payload });
+    }
+
+    function triggerImmunityPicker() {
+      const names = state.teams.map((t, i) => `${i + 1}. ${t.name}`).join('\n');
+      const choice = prompt(`Which tribe won Immunity? (Enter 1-${state.teams.length})\n${names}`);
+      const idx = parseInt(choice, 10) - 1;
+      if (idx >= 0 && idx < state.teams.length) {
+        const payload = {
+          icon: '🛡️',
+          title: 'Immunity Winner',
+          sub: `${state.teams[idx].name} are safe tonight!`
+        };
+        showOverlay(payload);
+        if (channel) channel.postMessage({ type: 'EVENT', payload });
+      }
+    }
+
+    function showOverlay(payload) {
+      document.getElementById('overlayIcon').textContent = payload.icon;
+      document.getElementById('overlayTitle').textContent = payload.title;
+      document.getElementById('overlaySub').textContent = payload.sub;
+      document.getElementById('overlay').classList.add('show');
+    }
+
+    function dismissOverlay(broadcast) {
+      document.getElementById('overlay').classList.remove('show');
+      if (broadcast && channel) channel.postMessage({ type: 'DISMISS' });
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') dismissOverlay(true);
+    });
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Auto-enter TV mode if opened with ?mode=tv
+    if (new URLSearchParams(window.location.search).get('mode') === 'tv') {
+      document.body.classList.add('tv-mode');
+      document.getElementById('toggleTvBtn').textContent = 'Exit TV';
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
