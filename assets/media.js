@@ -25,18 +25,18 @@ window.SHARK_MEDIA = {
 
   /* One logo per tribe, e.g. 'assets/logos/great-whites.png' */
   tribes: {
-    'Great Whites': '',
-    'Hammerheads':  '',
-    'Makos':        '',
-    'Tiger Sharks': '',
-    'Bull Sharks':  '',
-    'Blacktips':    ''
+    'Great Whites': 'assets/logos/great-whites.svg',
+    'Hammerheads':  'assets/logos/hammerheads.svg',
+    'Makos':        'assets/logos/makos.svg',
+    'Tiger Sharks': 'assets/logos/tiger-sharks.svg',
+    'Bull Sharks':  'assets/logos/bull-sharks.svg',
+    'Blacktips':    'assets/logos/blacktips.svg'
   },
 
   /* Full-screen video or image for each TV Event button.
      Videos go in assets/video/ , e.g. 'assets/video/tribal-council.mp4'  */
   events: {
-    buffs:    '',
+    buffs:    'assets/events/buffs.jpg',
     tribal:   '',
     immunity: '',
     idol:     '',

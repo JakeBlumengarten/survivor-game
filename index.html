@@ -71,7 +71,7 @@
       #brandLogoSlot.has-img { width: 76px; height: 58px; }
     }
     /* On the TV the badge is the thing people see from the back row. */
-    body.tv-mode #brandLogoSlot.has-img { width: 150px; height: 114px; }
+    body.tv-mode #brandLogoSlot.has-img { width: 112px; height: 85px; }
 
     .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
@@ -416,7 +416,7 @@
     #overlay.show { display: flex; animation: fadeIn 0.25s ease; }
     #overlayMedia:not(:empty) { margin-bottom: 18px; width: 100%; display: flex; justify-content: center; }
     #overlayMedia img, #overlayMedia video {
-      max-width: min(880px, 90vw); max-height: 56vh;
+      max-width: min(880px, 90vw); max-height: 42vh;
       border-radius: 14px; background: #000;
     }
     .overlay-icon { font-size: 86px; margin-bottom: 14px; animation: popBounce 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
@@ -427,6 +427,24 @@
     }
     .overlay-sub { font-size: clamp(17px, 2.5vw, 27px); color: #cbd5e1; margin-top: 10px; animation: slideUp 0.55s ease; }
     .overlay-hint { position: absolute; bottom: 22px; font-size: 13px; color: #94a3b8; }
+
+    /* The project badge rides in at the top of every event animation. */
+    .overlay-brand {
+      width: clamp(104px, 13vw, 190px);
+      margin-bottom: 10px; flex-shrink: 0;
+      animation: brandDrop 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+      filter: drop-shadow(0 10px 26px rgba(0, 0, 0, 0.55));
+      pointer-events: none;
+    }
+    .overlay-brand.hidden { display: none; }
+    @keyframes brandDrop {
+      0%   { opacity: 0; transform: translateY(-40px) scale(0.82); }
+      60%  { opacity: 1; transform: translateY(6px)   scale(1.04); }
+      100% { opacity: 1; transform: translateY(0)     scale(1); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .overlay-brand { animation: fadeIn 0.3s ease; }
+    }
 
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
     @keyframes popBounce {
@@ -683,6 +701,7 @@
 
   <!-- EVENT ANIMATION OVERLAY -->
   <div id="overlay" onclick="dismissOverlay(true)">
+    <img id="overlayBrand" class="overlay-brand hidden" alt="" />
     <div id="overlayMedia"></div>
     <div id="overlayIcon" class="overlay-icon">🔥</div>
     <div id="overlayTitle" class="overlay-title">Tribal Council</div>
@@ -1513,6 +1532,19 @@
       const icon = document.getElementById('overlayIcon');
       icon.textContent = payload.icon || '';
       icon.classList.toggle('hidden', !!src);
+
+      // Badge drops in at the top of every event. Restart the animation each
+      // time, or firing two events in a row would show it already settled.
+      const brand = document.getElementById('overlayBrand');
+      const brandSrc = brandLogo();
+      brand.classList.toggle('hidden', !brandSrc);
+      if (brandSrc) {
+        brand.onerror = function () { brand.classList.add('hidden'); };
+        if (brand.getAttribute('src') !== brandSrc) brand.setAttribute('src', brandSrc);
+        brand.style.animation = 'none';
+        void brand.offsetWidth;
+        brand.style.animation = '';
+      }
 
       // A missing or unplayable file must never leave a blank screen mid-lesson:
       // drop the dead element and put the emoji back.
