@@ -2,442 +2,421 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Shark Mindset — Survivor Point Tracker</title>
   <style>
     :root {
       --bg: #ffffff;
-      --surface: #f9fafb;
-      --border: #e5e7eb;
-      --text: #111827;
-      --muted: #6b7280;
+      --surface: #f8fafc;
+      --surface-2: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
       --accent: #0f172a;
+      --ocean: #0e7490;
       --danger: #dc2626;
       --success: #16a34a;
+      --gold: #d97706;
+      --radius: 12px;
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.04);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg);
+      background: var(--surface);
       color: var(--text);
-      line-height: 1.4;
+      line-height: 1.45;
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* Header */
+    /* ---------- Header ---------- */
     header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 14px 20px;
-      border-bottom: 1px solid var(--border);
-      background: var(--bg);
-      position: sticky;
-      top: 0;
-      z-index: 20;
       gap: 12px;
       flex-wrap: wrap;
+      padding: 12px 20px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    /* Header, period tabs and section nav stick to the top as one block, so they
+       can never slide underneath each other when the header wraps on a narrow screen. */
+    .topbar { position: sticky; top: 0; z-index: 30; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand h1 { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
+    .brand .subtitle { font-size: 12px; color: var(--muted); display: block; }
+
     .logo-slot {
-      width: 34px;
-      height: 34px;
-      border-radius: 8px;
+      width: 40px; height: 40px;
+      border-radius: 10px;
       border: 1px dashed #cbd5e1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 16px;
-      color: var(--muted);
       background: var(--surface);
-      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; color: var(--muted);
+      flex-shrink: 0; overflow: hidden;
     }
-    .brand h1 {
-      font-size: 18px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-    .brand span {
-      font-size: 12px;
-      color: var(--muted);
-      display: block;
-    }
+    .logo-slot img, .tribe-logo-slot img { width: 100%; height: 100%; object-fit: cover; display: none; }
+    .logo-slot.has-img, .tribe-logo-slot.has-img { border-style: solid; border-color: var(--border); }
+    .logo-slot.has-img img, .tribe-logo-slot.has-img img { display: block; }
+    .logo-slot.has-img span, .tribe-logo-slot.has-img span { display: none; }
 
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
-    /* Buttons */
+    /* ---------- Buttons ---------- */
     button {
       font-family: inherit;
       cursor: pointer;
       border: 1px solid var(--border);
       background: var(--bg);
       color: var(--text);
-      border-radius: 8px;
-      padding: 8px 12px;
+      border-radius: 9px;
+      padding: 9px 13px;
       font-size: 13px;
       font-weight: 600;
-      transition: background 0.15s, transform 0.1s;
+      transition: background 0.15s, transform 0.08s, border-color 0.15s;
     }
-    button:hover { background: var(--surface); }
+    button:hover { background: var(--surface-2); }
     button:active { transform: scale(0.97); }
-    button.primary {
-      background: var(--accent);
-      color: #ffffff;
-      border-color: var(--accent);
-    }
-    button.primary:hover { opacity: 0.9; }
-    button.danger-outline {
-      color: var(--danger);
-      border-color: #fecaca;
-    }
+    button:focus-visible { outline: 2px solid var(--ocean); outline-offset: 2px; }
+    button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    button.primary:hover { background: #1e293b; }
+    button.danger-outline { color: var(--danger); border-color: #fecaca; }
     button.danger-outline:hover { background: #fef2f2; }
+    button.tiny { padding: 5px 9px; font-size: 12px; }
 
-    /* Nav Tabs */
-    nav {
-      display: flex;
-      gap: 4px;
-      padding: 8px 20px;
-      border-bottom: 1px solid var(--border);
-      background: var(--bg);
-      overflow-x: auto;
+    /* ---------- Save status chip ---------- */
+    .save-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 12px; font-weight: 600; color: var(--muted);
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 999px; padding: 6px 11px; white-space: nowrap;
     }
-    nav button {
-      border: none;
-      background: transparent;
+    .save-chip .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); flex-shrink: 0; }
+    .save-chip.error { color: #991b1b; background: #fef2f2; border-color: #fecaca; }
+    .save-chip.error .dot { background: var(--danger); }
+    .save-chip.pending { color: #92400e; background: #fffbeb; border-color: #fde68a; }
+    .save-chip.pending .dot { background: var(--gold); }
+    .save-chip.cloud .dot { background: var(--ocean); }
+
+    /* ---------- Account ---------- */
+    .account-box { display: flex; align-items: center; gap: 8px; }
+    .account-email {
+      font-size: 12px; color: var(--muted); font-weight: 600;
+      max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+
+    #authModal {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+      display: none; align-items: center; justify-content: center; z-index: 120; padding: 20px;
+    }
+    #authModal.show { display: flex; }
+    .auth-card {
+      background: var(--bg); border-radius: 16px; padding: 26px;
+      width: 100%; max-width: 410px; box-shadow: 0 20px 50px rgba(15, 23, 42, 0.3);
+    }
+    .auth-card h2 { font-size: 20px; font-weight: 800; margin-bottom: 6px; }
+    .auth-card p.sub { font-size: 13.5px; color: var(--muted); margin-bottom: 18px; }
+    .auth-card label {
+      display: block; font-size: 12px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.05em; color: var(--muted); margin-bottom: 5px;
+    }
+    .auth-card input {
+      width: 100%; padding: 11px 12px; border: 1px solid var(--border);
+      border-radius: 9px; font-size: 15px; font-family: inherit; margin-bottom: 14px;
+      color: var(--text); background: var(--bg);
+    }
+    .auth-card input:focus { outline: none; border-color: var(--ocean); }
+    .auth-actions { display: flex; gap: 8px; margin-top: 4px; }
+    .auth-actions button { flex: 1; padding: 11px; font-size: 14px; }
+    .auth-msg { font-size: 13px; margin-bottom: 12px; min-height: 18px; }
+    .auth-msg.bad { color: var(--danger); }
+    .auth-msg.good { color: var(--success); }
+    .auth-skip {
+      display: block; width: 100%; margin-top: 14px; border: none;
+      background: transparent; color: var(--muted); font-size: 13px; text-decoration: underline;
+    }
+    .auth-skip:hover { background: transparent; color: var(--text); }
+
+    /* ---------- Period tabs (primary) ---------- */
+    .period-bar {
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px 0;
+    }
+    .period-tabs {
+      display: flex; gap: 6px; align-items: center;
+      overflow-x: auto; padding-bottom: 10px;
+      scrollbar-width: thin;
+    }
+    .period-tab {
+      border: 1px solid var(--border);
+      background: var(--surface);
       color: var(--muted);
-      padding: 8px 14px;
-      border-radius: 6px;
+      border-radius: 999px;
+      padding: 9px 16px;
+      font-size: 14px; font-weight: 700;
       white-space: nowrap;
     }
-    nav button.active {
-      background: var(--surface);
-      color: var(--text);
+    .period-tab.active {
+      background: var(--accent); color: #fff; border-color: var(--accent);
+      box-shadow: var(--shadow);
+    }
+    .period-tab .count { font-weight: 500; opacity: 0.7; font-size: 12px; margin-left: 4px; }
+    .add-period {
+      border-style: dashed; color: var(--muted); border-radius: 999px;
+      padding: 9px 14px; white-space: nowrap; background: transparent;
     }
 
-    /* Main Container */
-    main {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 20px;
+    /* ---------- Section nav (secondary) ---------- */
+    nav#sectionNav {
+      display: flex; gap: 2px;
+      padding: 6px 20px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
     }
+    nav#sectionNav button {
+      border: none; background: transparent; color: var(--muted);
+      padding: 8px 13px; border-radius: 8px; white-space: nowrap; font-size: 13px;
+    }
+    nav#sectionNav button.active { background: var(--bg); color: var(--text); box-shadow: var(--shadow); }
+
+    /* ---------- Conflict rescue bar ---------- */
+    .conflict-bar {
+      display: none;
+      align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      max-width: 1240px; margin: 16px auto 0;
+      padding: 12px 16px; border-radius: var(--radius);
+      background: #fffbeb; border: 1px solid #fde68a; color: #78350f; font-size: 13.5px;
+    }
+    .conflict-bar.show { display: flex; }
+    body.tv-mode .conflict-bar { display: none !important; }
+    .conflict-actions { display: flex; gap: 8px; flex-shrink: 0; }
+
+    /* ---------- Now-scoring bar ---------- */
+    .now-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap;
+      max-width: 1240px; margin: 18px auto 0; padding: 0 20px;
+    }
+    .now-label {
+      font-size: 11px; text-transform: uppercase; letter-spacing: 0.09em;
+      color: var(--muted); font-weight: 700;
+    }
+    .now-name { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+
+    /* ---------- Main ---------- */
+    main { max-width: 1240px; margin: 0 auto; padding: 18px 20px 48px; }
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
 
-    /* Event Animation Bar */
-    .event-bar {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 20px;
-      padding: 12px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: var(--surface);
-      align-items: center;
+    .card {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow);
     }
-    .event-bar-label {
-      font-size: 12px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--muted);
-      margin-right: 6px;
-    }
-    .event-btn {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      font-size: 13px;
-      padding: 8px 12px;
+    .card + .card { margin-top: 16px; }
+    .card h2 { font-size: 15px; font-weight: 800; margin-bottom: 4px; }
+    .card p.hint { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+    .hint code {
+      background: var(--surface-2); padding: 1px 5px; border-radius: 4px;
+      font-size: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     }
 
-    /* Leaderboard Grid */
+    /* ---------- Event bar ---------- */
+    .event-bar {
+      display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+      margin-bottom: 18px; padding: 12px;
+      border: 1px solid var(--border); border-radius: var(--radius);
+      background: var(--bg); box-shadow: var(--shadow);
+    }
+    .event-bar-label {
+      font-size: 11px; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--muted); margin-right: 4px;
+    }
+
+    /* ---------- Leaderboard ---------- */
     .leaderboard-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 16px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 16px;
     }
     .lb-card {
       border: 1px solid var(--border);
-      border-top: 6px solid #0f172a;
-      border-radius: 14px;
-      padding: 20px;
-      background: var(--bg);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      gap: 8px;
-      position: relative;
-      transition: transform 0.25s ease;
+      border-top: 6px solid var(--accent);
+      border-radius: 14px; padding: 22px 18px; background: var(--bg);
+      display: flex; flex-direction: column; align-items: center;
+      text-align: center; gap: 6px; position: relative;
+      box-shadow: var(--shadow);
     }
+    .lb-card.leader { box-shadow: 0 0 0 2px var(--gold), var(--shadow); }
     .rank-badge {
-      position: absolute;
-      top: 12px;
-      left: 12px;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--muted);
-      background: var(--surface);
-      padding: 2px 8px;
-      border-radius: 999px;
+      position: absolute; top: 12px; left: 12px;
+      font-size: 12px; font-weight: 800; color: var(--muted);
+      background: var(--surface); padding: 3px 9px; border-radius: 999px;
       border: 1px solid var(--border);
     }
+    .lb-card.leader .rank-badge { color: #fff; background: var(--gold); border-color: var(--gold); }
     .tribe-logo-slot {
-      width: 56px;
-      height: 56px;
-      border-radius: 50%;
-      border: 1px dashed #cbd5e1;
-      background: var(--surface);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 24px;
-      margin-top: 8px;
+      width: 62px; height: 62px; border-radius: 50%;
+      border: 1px dashed #cbd5e1; background: var(--surface);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 26px; margin-top: 6px; overflow: hidden; flex-shrink: 0;
     }
-    .lb-name {
-      font-size: 18px;
-      font-weight: 700;
-    }
-    .lb-score {
-      font-size: 52px;
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      line-height: 1;
-      margin: 4px 0;
-    }
-    .lb-label {
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--muted);
-    }
+    .lb-name { font-size: 18px; font-weight: 800; }
+    .lb-score { font-size: 54px; font-weight: 900; letter-spacing: -0.04em; line-height: 1; margin: 2px 0; }
+    .lb-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+    .empty-note { color: var(--muted); font-size: 14px; padding: 24px; text-align: center; }
 
-    /* Add Points Controller Grid */
+    /* ---------- Add Points ---------- */
     .controller-toolbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
-      flex-wrap: wrap;
-      gap: 10px;
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 16px; flex-wrap: wrap; gap: 10px;
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 12px 14px; box-shadow: var(--shadow);
     }
     .preset-editor {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      flex-wrap: wrap;
-      font-size: 13px;
-      color: var(--muted);
+      display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+      font-size: 13px; color: var(--muted);
     }
     .preset-editor input {
-      width: 56px;
-      padding: 6px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      text-align: center;
-      font-weight: 600;
+      width: 58px; padding: 7px; border: 1px solid var(--border);
+      border-radius: 7px; text-align: center; font-weight: 700; font-family: inherit;
     }
+    .toolbar-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
-    .teams-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 14px;
-    }
+    .teams-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
     .team-card {
-      border: 1px solid var(--border);
-      border-left: 6px solid #0f172a;
-      border-radius: 12px;
-      padding: 16px;
-      background: var(--bg);
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
+      border: 1px solid var(--border); border-left: 6px solid var(--accent);
+      border-radius: var(--radius); padding: 16px; background: var(--bg);
+      display: flex; flex-direction: column; gap: 12px; box-shadow: var(--shadow);
     }
-    .team-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
+    .team-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .team-name-input {
-      font-size: 17px;
-      font-weight: 700;
-      border: 1px solid transparent;
-      border-radius: 6px;
-      padding: 4px 6px;
-      width: 100%;
-      background: transparent;
-      color: var(--text);
+      font-size: 17px; font-weight: 800; border: 1px solid transparent;
+      border-radius: 7px; padding: 5px 7px; width: 100%;
+      background: transparent; color: var(--text); font-family: inherit;
     }
-    .team-name-input:focus {
-      outline: none;
-      border-color: var(--border);
-      background: var(--surface);
-    }
+    .team-name-input:focus { outline: none; border-color: var(--border); background: var(--surface); }
     .team-score-pill {
-      font-size: 24px;
-      font-weight: 800;
-      padding: 2px 10px;
-      border-radius: 8px;
-      background: var(--surface);
-      min-width: 60px;
-      text-align: center;
+      font-size: 26px; font-weight: 900; padding: 2px 12px; border-radius: 9px;
+      background: var(--surface); min-width: 64px; text-align: center;
     }
-    .preset-row {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-    }
+    .preset-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
     .btn-add {
-      background: #f0fdf4;
-      color: #166534;
-      border-color: #bbf7d0;
-      padding: 10px 4px;
-      font-size: 14px;
+      background: #f0fdf4; color: #166534; border-color: #bbf7d0;
+      padding: 14px 4px; font-size: 16px; font-weight: 800;
     }
     .btn-add:hover { background: #dcfce7; }
     .btn-sub {
-      background: #fef2f2;
-      color: #991b1b;
-      border-color: #fecaca;
-      padding: 8px 4px;
-      font-size: 13px;
+      background: #fef2f2; color: #991b1b; border-color: #fecaca;
+      padding: 10px 4px; font-size: 14px;
     }
     .btn-sub:hover { background: #fee2e2; }
-    .custom-row {
-      display: flex;
-      gap: 6px;
-    }
+    .custom-row { display: flex; gap: 6px; }
     .custom-row input {
-      flex: 1;
-      padding: 8px 10px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 14px;
+      flex: 1; padding: 9px 11px; border: 1px solid var(--border);
+      border-radius: 9px; font-size: 14px; font-family: inherit;
+    }
+    .card-footer {
+      display: flex; justify-content: flex-end; border-top: 1px solid var(--border);
+      padding-top: 10px; margin-top: 2px;
     }
 
-    /* Simple Tables */
+    /* ---------- Tables ---------- */
+    .table-wrap { overflow-x: auto; }
     table {
-      width: 100%;
-      border-collapse: collapse;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      overflow: hidden;
-      font-size: 14px;
+      width: 100%; border-collapse: collapse; border: 1px solid var(--border);
+      border-radius: 10px; overflow: hidden; font-size: 14px; background: var(--bg);
     }
-    th, td {
-      text-align: left;
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--border);
-    }
+    th, td { text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--border); }
     th {
-      background: var(--surface);
-      font-weight: 700;
-      font-size: 12px;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--muted);
+      background: var(--surface); font-weight: 800; font-size: 11px;
+      text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted);
     }
-    td input {
-      width: 100%;
-      border: 1px solid transparent;
-      background: transparent;
-      padding: 4px;
-      font-size: 14px;
-      border-radius: 4px;
+    tr:last-child td { border-bottom: none; }
+    td input, td.path-cell input {
+      width: 100%; border: 1px solid transparent; background: transparent;
+      padding: 6px; font-size: 14px; border-radius: 5px; font-family: inherit; color: var(--text);
     }
-    td input:focus {
-      outline: none;
-      border-color: var(--border);
-      background: var(--surface);
+    td input:focus { outline: none; border-color: var(--border); background: var(--surface); }
+    .media-table td { vertical-align: middle; }
+    .media-table .thumb-cell { width: 70px; }
+    .media-table .act-cell { width: 1%; white-space: nowrap; }
+    .media-table input[type="text"] {
+      border: 1px solid var(--border); background: var(--bg);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px;
     }
+    .thumb {
+      width: 46px; height: 46px; border-radius: 9px; border: 1px dashed #cbd5e1;
+      background: var(--surface); display: flex; align-items: center; justify-content: center;
+      overflow: hidden; font-size: 20px; color: var(--muted);
+    }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; display: none; }
+    .thumb.has-img { border-style: solid; border-color: var(--border); }
+    .thumb.has-img img { display: block; }
+    .thumb.has-img span { display: none; }
+    .field-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .field-row input[type="text"] {
+      flex: 1; min-width: 200px; padding: 9px 11px; border: 1px solid var(--border);
+      border-radius: 9px; font-size: 13px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--text); background: var(--bg);
+    }
+    input[type="file"] { display: none; }
 
-    /* TV Mode Overrides */
-    body.tv-mode nav,
+    /* ---------- TV mode ---------- */
+    body.tv-mode .period-bar,
+    body.tv-mode nav#sectionNav,
     body.tv-mode .event-bar,
     body.tv-mode .header-actions .hide-in-tv,
+    body.tv-mode .now-bar .hide-in-tv,
     body.tv-mode #tab-add,
     body.tv-mode #tab-menu,
     body.tv-mode #tab-apex,
-    body.tv-mode #tab-idols {
-      display: none !important;
-    }
-    body.tv-mode #tab-leaderboard {
-      display: block !important;
-    }
-    body.tv-mode main {
-      max-width: 1400px;
-      padding: 36px 28px;
+    body.tv-mode #tab-idols,
+    body.tv-mode #tab-media { display: none !important; }
+    body.tv-mode #tab-leaderboard { display: block !important; }
+    /* TV sizing is tied to screen height so six tribes always fit on one screen —
+       nobody is going to scroll a television. */
+    body.tv-mode main { max-width: 1600px; padding: clamp(8px, 1.6vh, 22px) 24px; }
+    body.tv-mode .now-bar { margin-top: clamp(8px, 1.6vh, 18px); }
+    body.tv-mode .now-name { font-size: clamp(20px, 4vh, 34px); }
+    body.tv-mode .leaderboard-grid {
+      grid-template-columns: repeat(3, 1fr);
+      gap: clamp(8px, 1.6vh, 18px);
     }
     body.tv-mode .lb-card {
-      padding: 34px 20px;
-      border-top-width: 10px;
+      padding: clamp(8px, 1.8vh, 26px) 16px;
+      border-top-width: 8px; gap: clamp(2px, 0.5vh, 6px);
     }
-    body.tv-mode .lb-score {
-      font-size: 76px;
-    }
-    body.tv-mode .lb-name {
-      font-size: 24px;
-    }
+    body.tv-mode .lb-score { font-size: clamp(32px, 9vh, 80px); }
+    body.tv-mode .lb-name { font-size: clamp(15px, 2.8vh, 25px); }
     body.tv-mode .tribe-logo-slot {
-      width: 76px;
-      height: 76px;
-      font-size: 32px;
+      width: clamp(34px, 7vh, 80px); height: clamp(34px, 7vh, 80px);
+      font-size: clamp(16px, 3.4vh, 34px); margin-top: 0;
     }
 
-    /* Full-Screen Event Animation Overlay */
+    /* ---------- Event overlay ---------- */
     #overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.94);
-      color: #ffffff;
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      z-index: 100;
-      padding: 24px;
-      cursor: pointer;
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.95);
+      color: #fff; display: none; flex-direction: column;
+      align-items: center; justify-content: center; text-align: center;
+      z-index: 100; padding: 24px; cursor: pointer;
     }
-    #overlay.show {
-      display: flex;
-      animation: fadeIn 0.25s ease;
+    #overlay.show { display: flex; animation: fadeIn 0.25s ease; }
+    #overlayMedia:not(:empty) { margin-bottom: 18px; width: 100%; display: flex; justify-content: center; }
+    #overlayMedia img, #overlayMedia video {
+      max-width: min(880px, 90vw); max-height: 56vh;
+      border-radius: 14px; background: #000;
     }
-    .overlay-icon {
-      font-size: 88px;
-      margin-bottom: 16px;
-      animation: popBounce 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-    }
+    .overlay-icon { font-size: 86px; margin-bottom: 14px; animation: popBounce 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+    .overlay-icon.hidden { display: none; }
     .overlay-title {
-      font-size: clamp(36px, 6vw, 68px);
-      font-weight: 900;
-      letter-spacing: -0.02em;
-      text-transform: uppercase;
-      animation: slideUp 0.45s ease;
+      font-size: clamp(34px, 6vw, 66px); font-weight: 900;
+      letter-spacing: -0.02em; text-transform: uppercase; animation: slideUp 0.45s ease;
     }
-    .overlay-sub {
-      font-size: clamp(18px, 2.5vw, 28px);
-      color: #cbd5e1;
-      margin-top: 12px;
-      animation: slideUp 0.55s ease;
-    }
-    .overlay-hint {
-      position: absolute;
-      bottom: 24px;
-      font-size: 13px;
-      color: #94a3b8;
-    }
+    .overlay-sub { font-size: clamp(17px, 2.5vw, 27px); color: #cbd5e1; margin-top: 10px; animation: slideUp 0.55s ease; }
+    .overlay-hint { position: absolute; bottom: 22px; font-size: 13px; color: #94a3b8; }
 
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
     @keyframes popBounce {
@@ -446,46 +425,91 @@
       100% { transform: scale(1); }
     }
     @keyframes slideUp {
-      from { transform: translateY(24px); opacity: 0; }
+      from { transform: translateY(22px); opacity: 0; }
       to { transform: translateY(0); opacity: 1; }
+    }
+
+    @media (max-width: 640px) {
+      .now-name { font-size: 20px; }
+      .preset-row { grid-template-columns: repeat(2, 1fr); }
     }
   </style>
 </head>
 <body>
 
+  <!-- Logos and videos committed to the repo. Edit assets/media.js, not this file. -->
+  <script src="assets/media.js"></script>
+  <!-- Cloud sync. Works without these: the app just saves in this browser only. -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.min.js"></script>
+  <script src="assets/supabase-config.js"></script>
+  <script src="assets/sync.js"></script>
+
+  <div class="topbar">
   <header>
     <div class="brand">
-      <div class="logo-slot" title="Logo slot">🦈</div>
+      <div class="logo-slot" id="brandLogoSlot" title="App logo"><img alt="" /><span>🦈</span></div>
       <div>
         <h1>Shark Mindset</h1>
-        <span>Survivor Point Tracker</span>
+        <span class="subtitle">Survivor Point Tracker</span>
       </div>
     </div>
     <div class="header-actions">
-      <button class="hide-in-tv" onclick="undoLast()">Undo</button>
-      <button class="primary" onclick="openTVWindow()">AirPlay / TV</button>
+      <div class="save-chip" id="saveChip"><span class="dot"></span><span id="saveChipText">Saved</span></div>
+      <div class="account-box hide-in-tv" id="accountBox"></div>
+      <button class="hide-in-tv" onclick="undoLast()">↩ Undo</button>
+      <button class="primary hide-in-tv" onclick="openTVWindow()">AirPlay / TV</button>
       <button id="toggleTvBtn" onclick="toggleTVMode()">TV View</button>
     </div>
   </header>
 
-  <nav>
-    <button class="active" onclick="switchTab('leaderboard', this)">Leaderboard</button>
-    <button onclick="switchTab('add', this)">Add Points</button>
-    <button onclick="switchTab('menu', this)">Point Menu</button>
-    <button onclick="switchTab('apex', this)">Apex Predators</button>
-    <button onclick="switchTab('idols', this)">Idols</button>
+  <!-- PERIOD TABS -->
+  <div class="period-bar">
+    <div class="period-tabs" id="periodTabs"></div>
+  </div>
+
+  <!-- SECTION NAV -->
+  <nav id="sectionNav">
+    <button class="active" data-section="leaderboard" onclick="switchTab('leaderboard')">Leaderboard</button>
+    <button data-section="add" onclick="switchTab('add')">Add Points</button>
+    <button data-section="menu" onclick="switchTab('menu')">Point Menu</button>
+    <button data-section="apex" onclick="switchTab('apex')">Apex Predators</button>
+    <button data-section="idols" onclick="switchTab('idols')">Idols</button>
+    <button class="hide-in-tv" data-section="media" onclick="switchTab('media')">Logos &amp; Media</button>
   </nav>
+  </div>
+
+  <!-- CONFLICT RESCUE -->
+  <div class="conflict-bar" id="conflictBar">
+    <span><strong>Another device had newer scores.</strong> This screen now matches your account.
+      The version that was on this device is not lost — you can save it as a file.</span>
+    <span class="conflict-actions">
+      <button class="tiny" onclick="downloadRescued()">Save this device's copy</button>
+      <button class="tiny" onclick="dismissConflict()">Dismiss</button>
+    </span>
+  </div>
+
+  <!-- ACTIVE PERIOD BANNER -->
+  <div class="now-bar">
+    <div>
+      <div class="now-label">Now scoring</div>
+      <div class="now-name" id="nowName">Period 1</div>
+    </div>
+    <div class="header-actions hide-in-tv">
+      <button class="tiny" onclick="renamePeriodPrompt()">Rename period</button>
+      <button class="tiny danger-outline" onclick="removePeriod()">Remove period</button>
+    </div>
+  </div>
 
   <main>
     <!-- LEADERBOARD -->
     <section id="tab-leaderboard" class="tab-panel active">
       <div class="event-bar">
         <span class="event-bar-label">TV Events</span>
-        <button class="event-btn" onclick="triggerEvent('buffs')">🧣 Drop Your Buffs</button>
-        <button class="event-btn" onclick="triggerEvent('tribal')">🔥 Tribal Council</button>
-        <button class="event-btn" onclick="triggerImmunityPicker()">🛡️ Immunity Winner</button>
-        <button class="event-btn" onclick="triggerEvent('idol')">🦷 Hidden Idol Played</button>
-        <button class="event-btn" onclick="triggerEvent('merge')">🌊 The Merge</button>
+        <button onclick="triggerEvent('buffs')">🧣 Drop Your Buffs</button>
+        <button onclick="triggerEvent('tribal')">🔥 Tribal Council</button>
+        <button onclick="triggerImmunityPicker()">🛡️ Immunity Winner</button>
+        <button onclick="triggerEvent('idol')">🦷 Hidden Idol Played</button>
+        <button onclick="triggerEvent('merge')">🌊 The Merge</button>
       </div>
       <div id="leaderboardGrid" class="leaderboard-grid"></div>
     </section>
@@ -494,61 +518,162 @@
     <section id="tab-add" class="tab-panel">
       <div class="controller-toolbar">
         <div class="preset-editor">
-          <strong>Quick Buttons:</strong>
+          <strong>Quick buttons:</strong>
           <input type="number" id="p0" onchange="updatePresets()" />
           <input type="number" id="p1" onchange="updatePresets()" />
           <input type="number" id="p2" onchange="updatePresets()" />
           <input type="number" id="p3" onchange="updatePresets()" />
         </div>
-        <button class="danger-outline" onclick="resetScores()">Reset All Scores</button>
+        <div class="toolbar-actions">
+          <button onclick="addTribe()">+ Add tribe</button>
+          <button class="danger-outline" id="resetBtn" onclick="resetScores()">Reset scores</button>
+        </div>
       </div>
       <div id="teamsGrid" class="teams-grid"></div>
     </section>
 
     <!-- POINT MENU -->
     <section id="tab-menu" class="tab-panel">
-      <table>
-        <thead>
-          <tr><th>Event</th><th>Points</th><th>Notes</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>Shark Bite Do-Now</strong></td><td>+2</td><td>100% Shiver ready + correct answer</td></tr>
-          <tr><td><strong>Vocab / Grammar Catch</strong></td><td>+1</td><td>Max 3 per Shiver per day</td></tr>
-          <tr><td><strong>100% Prep</strong></td><td>+3</td><td>Whole Shiver turns in work on time</td></tr>
-          <tr><td><strong>Book Worm Bonus</strong></td><td>+5</td><td>Finished book + quick check</td></tr>
-          <tr><td><strong>Challenge — 1st Place</strong></td><td>+15</td><td>Immunity from Tribal Council</td></tr>
-          <tr><td><strong>Challenge — 2nd Place</strong></td><td>+10</td><td>Safe from Tribal Council</td></tr>
-          <tr><td><strong>Challenge — 3rd Place</strong></td><td>+5</td><td>—</td></tr>
-          <tr><td><strong>Challenge — 4th/5th/6th</strong></td><td>+2</td><td>Participation / Shark Mindset</td></tr>
-          <tr><td><strong>Hidden Shark Tooth Idol</strong></td><td>Varies</td><td>Double challenge, steal 10, or block penalty</td></tr>
-          <tr><td><strong>Tribal Council Penalty</strong></td><td>-5</td><td>Missed Redemption Question</td></tr>
-        </tbody>
-      </table>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Event</th><th>Points</th><th>Notes</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Shark Bite Do-Now</strong></td><td>+2</td><td>100% Shiver ready + correct answer</td></tr>
+            <tr><td><strong>Vocab / Grammar Catch</strong></td><td>+1</td><td>Max 3 per Shiver per day</td></tr>
+            <tr><td><strong>100% Prep</strong></td><td>+3</td><td>Whole Shiver turns in work on time</td></tr>
+            <tr><td><strong>Book Worm Bonus</strong></td><td>+5</td><td>Finished book + quick check</td></tr>
+            <tr><td><strong>Challenge — 1st Place</strong></td><td>+15</td><td>Immunity from Tribal Council</td></tr>
+            <tr><td><strong>Challenge — 2nd Place</strong></td><td>+10</td><td>Safe from Tribal Council</td></tr>
+            <tr><td><strong>Challenge — 3rd Place</strong></td><td>+5</td><td>—</td></tr>
+            <tr><td><strong>Challenge — 4th/5th/6th</strong></td><td>+2</td><td>Participation / Shark Mindset</td></tr>
+            <tr><td><strong>Hidden Shark Tooth Idol</strong></td><td>Varies</td><td>Double challenge, steal 10, or block penalty</td></tr>
+            <tr><td><strong>Tribal Council Penalty</strong></td><td>-5</td><td>Missed Redemption Question</td></tr>
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <!-- APEX PREDATORS -->
     <section id="tab-apex" class="tab-panel">
-      <table id="apexTable">
-        <thead>
-          <tr><th>Student</th><th>Challenge</th><th>Bonus</th><th>Idols</th><th>Total</th></tr>
-        </thead>
-        <tbody id="apexBody"></tbody>
-      </table>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Student</th><th>Challenge</th><th>Bonus</th><th>Idols</th><th>Total</th></tr>
+          </thead>
+          <tbody id="apexBody"></tbody>
+        </table>
+      </div>
+      <div class="card-footer" style="justify-content:flex-start;margin-top:12px;border:none;padding:0">
+        <button onclick="addApexRow()">+ Add row</button>
+      </div>
     </section>
 
     <!-- IDOLS -->
     <section id="tab-idols" class="tab-panel">
-      <table>
-        <thead>
-          <tr><th>#</th><th>Location / Trigger</th><th>Found By</th><th>Power Used On</th></tr>
-        </thead>
-        <tbody id="idolsBody"></tbody>
-      </table>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>#</th><th>Location / Trigger</th><th>Found By</th><th>Power Used On</th></tr>
+          </thead>
+          <tbody id="idolsBody"></tbody>
+        </table>
+      </div>
+      <div class="card-footer" style="justify-content:flex-start;margin-top:12px;border:none;padding:0">
+        <button onclick="addIdolRow()">+ Add idol</button>
+      </div>
+    </section>
+
+    <!-- LOGOS & MEDIA -->
+    <section id="tab-media" class="tab-panel">
+      <div class="card">
+        <h2>App logo</h2>
+        <p class="hint">Shows in the top-left corner. Set here, it is saved with your data —
+          so it follows your account if you are signed in, and stays on this computer if you
+          are not. To set it for <strong>everyone</strong>, no sign-in needed, put the file in
+          <code>assets/logos/</code> on GitHub and fill in <code>appLogo</code> in
+          <code>assets/media.js</code>.</p>
+        <div class="field-row">
+          <div class="thumb" id="brandThumb"><img alt="" /><span>🦈</span></div>
+          <input type="text" id="brandPath" placeholder="assets/logos/shark-mindset.png"
+                 oninput="setBrandLogo(this.value)" />
+          <button onclick="document.getElementById('brandFile').click()">Upload…</button>
+          <button class="danger-outline" onclick="clearBrandLogo()">Clear</button>
+          <input type="file" id="brandFile" accept="image/*" onchange="uploadImage(this, setBrandLogo)" />
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Tribe logos — <span id="mediaPeriodName">Period 1</span></h2>
+        <p class="hint">Set here, a logo applies to <strong>this period only</strong> — handy if
+          Period 1's Great Whites should look different from Period 3's. It travels with your
+          account when you are signed in. For a logo that applies to every period and every
+          teacher, add it to <code>assets/media.js</code> instead. Each row says where its logo
+          is coming from.</p>
+        <div class="table-wrap">
+          <table class="media-table">
+            <thead>
+              <tr><th class="thumb-cell">Logo</th><th>Tribe</th><th>Image path or URL</th><th class="act-cell">Actions</th></tr>
+            </thead>
+            <tbody id="tribeMediaBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Event videos &amp; images</h2>
+        <p class="hint">Plays full screen when you press that button on the Leaderboard. Videos must be a
+          file path or URL — e.g. <code>assets/video/tribal-council.mp4</code> — never an upload, because videos
+          are far too big to store in a browser. Set here it travels with your account; set it in
+          <code>assets/media.js</code> for every teacher. Shared by all periods either way.</p>
+        <div class="table-wrap">
+          <table class="media-table">
+            <thead>
+              <tr><th>Event</th><th>Video or image path / URL</th><th class="act-cell">Actions</th></tr>
+            </thead>
+            <tbody id="eventMediaBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Backup &amp; restore</h2>
+        <p class="hint">Everything saves automatically as you go. Download a backup file to keep a
+          copy, move to another computer, or recover if the school wipes the browser. Worth doing at
+          the end of a unit even when you are signed in and syncing.</p>
+        <div class="field-row">
+          <button class="primary" onclick="downloadBackup()">⬇ Download backup</button>
+          <button onclick="document.getElementById('restoreFile').click()">⬆ Restore from backup</button>
+          <input type="file" id="restoreFile" accept="application/json,.json" onchange="restoreBackup(this)" />
+        </div>
+      </div>
     </section>
   </main>
 
+  <!-- SIGN IN -->
+  <div id="authModal">
+    <div class="auth-card">
+      <h2 id="authTitle">Sign in</h2>
+      <p class="sub" id="authSub">Your periods, scores and logos follow you to any device you sign in on.</p>
+      <form id="authForm" onsubmit="return submitAuth(event)">
+        <label for="authEmail">Email</label>
+        <input type="email" id="authEmail" autocomplete="username" required />
+        <label for="authPassword">Password</label>
+        <input type="password" id="authPassword" autocomplete="current-password" required minlength="6" />
+        <div class="auth-msg" id="authMsg"></div>
+        <div class="auth-actions">
+          <button type="submit" class="primary" id="authSubmit">Sign in</button>
+          <button type="button" id="authToggle" onclick="toggleAuthMode()">Create account</button>
+        </div>
+      </form>
+      <button class="auth-skip" onclick="closeAuth()">Keep using this computer only</button>
+    </div>
+  </div>
+
   <!-- EVENT ANIMATION OVERLAY -->
   <div id="overlay" onclick="dismissOverlay(true)">
+    <div id="overlayMedia"></div>
     <div id="overlayIcon" class="overlay-icon">🔥</div>
     <div id="overlayTitle" class="overlay-title">Tribal Council</div>
     <div id="overlaySub" class="overlay-sub">Time to face the vote.</div>
@@ -556,191 +681,777 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'shark_mindset_tracker_v2';
-    const channel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('shark_mindset_sync') : null;
+    'use strict';
 
-    const defaultState = {
-      presets: [1, 2, 5, 15],
-      teams: [
-        { id: 1, name: 'Great Whites', color: '#0ea5e9', score: 0, icon: '🦈' },
-        { id: 2, name: 'Hammerheads', color: '#8b5cf6', score: 0, icon: '🦈' },
-        { id: 3, name: 'Makos', color: '#10b981', score: 0, icon: '🦈' },
-        { id: 4, name: 'Tiger Sharks', color: '#f59e0b', score: 0, icon: '🦈' },
-        { id: 5, name: 'Bull Sharks', color: '#ef4444', score: 0, icon: '🦈' },
-        { id: 6, name: 'Blacktips', color: '#64748b', score: 0, icon: '🦈' }
-      ],
-      history: [],
-      apex: Array.from({ length: 6 }, () => ({ name: '', chal: '', bonus: '', idol: '', total: '' })),
-      idols: Array.from({ length: 3 }, (_, i) => ({ num: i + 1, loc: '', by: '', used: '' }))
+    const STORAGE_KEY = 'shark_mindset_tracker_v3';
+    const LEGACY_KEY = 'shark_mindset_tracker_v2';
+    const RESCUE_KEY = 'shark_mindset_tracker_v3_unreadable';
+    const channel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('shark_mindset_sync_v3') : null;
+
+    const TRIBE_PRESETS = [
+      { name: 'Great Whites', color: '#0ea5e9' },
+      { name: 'Hammerheads', color: '#8b5cf6' },
+      { name: 'Makos', color: '#10b981' },
+      { name: 'Tiger Sharks', color: '#f59e0b' },
+      { name: 'Bull Sharks', color: '#ef4444' },
+      { name: 'Blacktips', color: '#64748b' }
+    ];
+
+    const EVENTS = {
+      buffs: { icon: '🧣', title: 'Drop Your Buffs', sub: 'New tribes. New alliances.' },
+      tribal: { icon: '🔥', title: 'Tribal Council', sub: 'Time to face the vote.' },
+      immunity: { icon: '🛡️', title: 'Immunity Winner', sub: 'Safe tonight.' },
+      idol: { icon: '🦷', title: 'Hidden Idol Played', sub: 'The game just changed.' },
+      merge: { icon: '🌊', title: 'The Merge', sub: 'One tribe. Every shark for themselves.' }
     };
+    const EVENT_LABELS = {
+      buffs: '🧣 Drop Your Buffs',
+      tribal: '🔥 Tribal Council',
+      immunity: '🛡️ Immunity Winner',
+      idol: '🦷 Hidden Idol Played',
+      merge: '🌊 The Merge'
+    };
+
+    /* ---------- Committed media (assets/media.js) ----------
+       Order of preference, per item:
+         1. whatever was set in THIS browser (typed path or uploaded picture)
+         2. whatever is committed in assets/media.js  — travels with the project
+         3. the shark emoji
+       So a logo added to media.js appears on every computer and in every period
+       with nothing typed into the app. */
+
+    const SHARK_MEDIA = (window.SHARK_MEDIA && typeof window.SHARK_MEDIA === 'object') ? window.SHARK_MEDIA : {};
+
+    const COMMITTED_TRIBES = (function () {
+      const map = {};
+      const src = SHARK_MEDIA.tribes;
+      if (src && typeof src === 'object') {
+        Object.keys(src).forEach(k => {
+          if (src[k]) map[String(k).trim().toLowerCase()] = src[k];
+        });
+      }
+      return map;
+    })();
+
+    function committedTribeLogo(name) {
+      return COMMITTED_TRIBES[String(name || '').trim().toLowerCase()] || '';
+    }
+
+    function teamLogo(team) {
+      return (team && team.logo) || committedTribeLogo(team && team.name) || '';
+    }
+
+    function brandLogo() {
+      return state.brandLogo || SHARK_MEDIA.appLogo || '';
+    }
+
+    function eventMedia(key) {
+      const own = state.eventMedia && state.eventMedia[key];
+      const committed = SHARK_MEDIA.events && SHARK_MEDIA.events[key];
+      return own || committed || '';
+    }
+
+    let nextId = Date.now();
+    function uid() { return ++nextId; }
+
+    function makeTeams() {
+      return TRIBE_PRESETS.map((p, i) => ({
+        id: i + 1, name: p.name, color: p.color, score: 0, icon: '🦈', logo: ''
+      }));
+    }
+
+    function makePeriod(num) {
+      return {
+        id: uid(),
+        name: 'Period ' + num,
+        teams: makeTeams(),
+        history: [],
+        apex: Array.from({ length: 6 }, () => ({ name: '', chal: '', bonus: '', idol: '', total: '' })),
+        idols: Array.from({ length: 3 }, (_, i) => ({ num: i + 1, loc: '', by: '', used: '' }))
+      };
+    }
+
+    function defaultState() {
+      const periods = [1, 2, 3, 4, 5, 6].map(makePeriod);
+      return {
+        version: 3,
+        presets: [1, 2, 5, 15],
+        brandLogo: '',
+        eventMedia: { buffs: '', tribal: '', immunity: '', idol: '', merge: '' },
+        activePeriodId: periods[0].id,
+        periods: periods
+      };
+    }
+
+    /* ---------- Load / migrate ---------- */
+
+    function loadState() {
+      let raw = null;
+      try { raw = localStorage.getItem(STORAGE_KEY); } catch (e) {}
+
+      if (raw) {
+        try {
+          return normalize(JSON.parse(raw));
+        } catch (e) {
+          // Never silently destroy unreadable data: keep a copy before defaults take over.
+          try { localStorage.setItem(RESCUE_KEY, raw); } catch (e2) {}
+        }
+      }
+
+      // One-time migration from the single-class version. The v2 key is left in place.
+      let legacy = null;
+      try { legacy = localStorage.getItem(LEGACY_KEY); } catch (e) {}
+      if (legacy) {
+        try {
+          const old = JSON.parse(legacy);
+          const fresh = defaultState();
+          const first = fresh.periods[0];
+          if (Array.isArray(old.teams) && old.teams.length) first.teams = old.teams;
+          if (Array.isArray(old.history)) first.history = old.history;
+          if (Array.isArray(old.apex) && old.apex.length) first.apex = old.apex;
+          if (Array.isArray(old.idols) && old.idols.length) first.idols = old.idols;
+          if (Array.isArray(old.presets) && old.presets.length === 4) fresh.presets = old.presets;
+          return normalize(fresh);
+        } catch (e) {}
+      }
+
+      return defaultState();
+    }
+
+    // Fills in anything missing so an older or hand-edited file can't crash a render.
+    function normalize(s) {
+      const base = defaultState();
+      if (!s || typeof s !== 'object') return base;
+
+      const out = {
+        version: 3,
+        presets: Array.isArray(s.presets) && s.presets.length === 4 ? s.presets.map(n => parseInt(n, 10) || 1) : base.presets,
+        brandLogo: typeof s.brandLogo === 'string' ? s.brandLogo : '',
+        eventMedia: Object.assign({}, base.eventMedia, (s.eventMedia && typeof s.eventMedia === 'object') ? s.eventMedia : {}),
+        activePeriodId: s.activePeriodId,
+        periods: []
+      };
+
+      const periods = Array.isArray(s.periods) ? s.periods : [];
+      out.periods = periods.map((p, i) => {
+        const id = p && p.id != null ? p.id : uid();
+        if (typeof id === 'number' && id >= nextId) nextId = id;
+        return {
+          id: id,
+          name: (p && typeof p.name === 'string' && p.name) ? p.name : 'Period ' + (i + 1),
+          teams: (Array.isArray(p && p.teams) ? p.teams : []).map((t, j) => ({
+            id: t && t.id != null ? t.id : j + 1,
+            name: (t && typeof t.name === 'string') ? t.name : 'Tribe ' + (j + 1),
+            color: (t && t.color) ? t.color : (TRIBE_PRESETS[j % 6].color),
+            score: Number.isFinite(t && t.score) ? t.score : 0,
+            icon: (t && t.icon) ? t.icon : '🦈',
+            logo: (t && typeof t.logo === 'string') ? t.logo : ''
+          })),
+          history: Array.isArray(p && p.history) ? p.history : [],
+          apex: Array.isArray(p && p.apex) ? p.apex.map(r => ({
+            name: (r && r.name) || '', chal: (r && r.chal) || '', bonus: (r && r.bonus) || '',
+            idol: (r && r.idol) || '', total: (r && r.total) || ''
+          })) : [],
+          idols: Array.isArray(p && p.idols) ? p.idols.map((r, k) => ({
+            num: (r && r.num) || k + 1, loc: (r && r.loc) || '',
+            by: (r && r.by) || '', used: (r && r.used) || ''
+          })) : []
+        };
+      });
+
+      if (!out.periods.length) out.periods = base.periods;
+      if (!out.periods.some(p => p.id === out.activePeriodId)) out.activePeriodId = out.periods[0].id;
+      return out;
+    }
 
     let state = loadState();
 
-    function loadState() {
+    /* ---------- Save ---------- */
+
+    // Local save result and cloud sync state are tracked separately, because
+    // "it is safe on this computer" and "her other device has it" are different
+    // promises and she needs to be able to tell which one is true.
+    let localSave = { ok: true, message: '' };
+    let cloudState = { kind: 'off', detail: '' };
+
+    function saveState(broadcast) {
+      if (broadcast === undefined) broadcast = true;
+      let ok = true;
       try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) return Object.assign({}, defaultState, JSON.parse(saved));
-      } catch (e) {}
-      return JSON.parse(JSON.stringify(defaultState));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        ok = false;
+        localSave = {
+          ok: false,
+          message: e && e.name === 'QuotaExceededError'
+            ? 'Not saved — storage full. Remove an uploaded logo.'
+            : 'Not saved — this browser is blocking storage.'
+        };
+      }
+      if (ok) localSave = { ok: true, message: '' };
+      if (broadcast && channel) {
+        try { channel.postMessage({ type: 'SYNC', state: state }); } catch (e) {}
+      }
+      if (window.SharkSync) SharkSync.push();
+      updateChip();
+      return ok;
     }
 
-    function saveState(broadcast = true) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      if (broadcast && channel) channel.postMessage({ type: 'SYNC', state });
+    function updateChip() {
+      const chip = document.getElementById('saveChip');
+      const text = document.getElementById('saveChipText');
+      if (!chip || !text) return;
+
+      chip.classList.remove('error', 'pending', 'cloud');
+
+      if (!localSave.ok) {
+        chip.classList.add('error');
+        text.textContent = localSave.message;
+        chip.title = localSave.message;
+        return;
+      }
+
+      const time = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+
+      switch (cloudState.kind) {
+        case 'synced':
+          chip.classList.add('cloud');
+          text.textContent = 'Synced ' + time;
+          chip.title = 'Saved on this computer and to your account. Your other devices have it too.';
+          break;
+        case 'pending':
+        case 'syncing':
+          chip.classList.add('pending');
+          text.textContent = 'Saving to account…';
+          chip.title = 'Saved on this computer. Sending to your account now.';
+          break;
+        case 'conflict':
+          chip.classList.add('pending');
+          text.textContent = 'Matched your account';
+          chip.title = 'Another device had newer scores. This screen now matches the account; ' +
+            'this device\u2019s version was kept and can be saved as a file.';
+          break;
+        case 'error':
+          chip.classList.add('pending');
+          text.textContent = 'Saved here · not synced';
+          chip.title = 'Safe on this computer, but could not reach your account: ' +
+            (cloudState.detail || 'unknown error') + '. It will keep retrying.';
+          break;
+        case 'signed-out':
+          text.textContent = 'Saved ' + time;
+          chip.title = 'Saved in this browser only. Sign in to sync to your other devices.';
+          break;
+        default:
+          text.textContent = 'Saved ' + time;
+          chip.title = 'Saved in this browser on this computer. Download a backup to keep a copy elsewhere.';
+      }
     }
 
-    // Sync listener for dual-view TV window
+    /* ---------- Cross-window sync ---------- */
+
     if (channel) {
-      channel.onmessage = (e) => {
-        if (e.data.type === 'SYNC') {
-          state = e.data.state;
+      channel.onmessage = function (e) {
+        const data = e.data || {};
+        if (data.type === 'SYNC') {
+          state = normalize(data.state);
           renderAll();
-        } else if (e.data.type === 'EVENT') {
-          showOverlay(e.data.payload);
-        } else if (e.data.type === 'DISMISS') {
+        } else if (data.type === 'EVENT') {
+          showOverlay(data.payload);
+        } else if (data.type === 'DISMISS') {
           dismissOverlay(false);
         }
       };
     }
 
-    window.addEventListener('storage', (e) => {
-      if (e.key === STORAGE_KEY) {
-        state = loadState();
-        renderAll();
-      }
+    window.addEventListener('storage', function (e) {
+      if (e.key === STORAGE_KEY) { state = loadState(); renderAll(); }
     });
 
-    function switchTab(id, btn) {
-      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-      document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
-      document.getElementById('tab-' + id).classList.add('active');
-      if (btn) btn.classList.add('active');
+    /* ---------- Period helpers ---------- */
+
+    function cur() {
+      let p = state.periods.find(x => x.id === state.activePeriodId);
+      if (!p) { p = state.periods[0]; state.activePeriodId = p.id; }
+      return p;
     }
 
-    function changeScore(id, delta) {
-      const team = state.teams.find(t => t.id === id);
-      if (!team || isNaN(delta) || delta === 0) return;
-      state.history.push({ id, delta });
-      team.score += delta;
-      saveState();
-      renderLeaderboard();
-      renderTeams();
-    }
-
-    function applyCustom(id) {
-      const input = document.getElementById('custom-' + id);
-      const val = parseInt(input.value, 10);
-      if (!isNaN(val) && val !== 0) {
-        changeScore(id, val);
-        input.value = '';
-      }
-    }
-
-    function renameTeam(id, newName) {
-      const team = state.teams.find(t => t.id === id);
-      if (!team) return;
-      team.name = newName || 'Team ' + id;
-      saveState();
-      renderLeaderboard();
-    }
-
-    function undoLast() {
-      const last = state.history.pop();
-      if (!last) return;
-      const team = state.teams.find(t => t.id === last.id);
-      if (team) team.score -= last.delta;
-      saveState();
-      renderLeaderboard();
-      renderTeams();
-    }
-
-    function updatePresets() {
-      state.presets = [0, 1, 2, 3].map(i => parseInt(document.getElementById('p' + i).value, 10) || 1);
-      saveState();
-      renderTeams();
-    }
-
-    function resetScores() {
-      if (!confirm('Reset all team scores to 0?')) return;
-      state.teams.forEach(t => t.score = 0);
-      state.history = [];
+    function switchPeriod(id) {
+      if (!state.periods.some(p => p.id === id)) return;
+      state.activePeriodId = id;
       saveState();
       renderAll();
     }
 
+    function addPeriod() {
+      const p = makePeriod(state.periods.length + 1);
+      state.periods.push(p);
+      state.activePeriodId = p.id;
+      saveState();
+      renderAll();
+      switchTab('add');
+    }
+
+    function renamePeriodPrompt() {
+      const p = cur();
+      const name = prompt('Name for this period:', p.name);
+      if (name === null) return;
+      p.name = name.trim() || p.name;
+      saveState();
+      renderAll();
+    }
+
+    function removePeriod() {
+      const p = cur();
+      if (state.periods.length <= 1) { alert('You need at least one period.'); return; }
+      if (!confirm('Delete "' + p.name + '" and all of its scores, Apex Predators and idols?\n\nThis cannot be undone.')) return;
+      state.periods = state.periods.filter(x => x.id !== p.id);
+      state.activePeriodId = state.periods[0].id;
+      saveState();
+      renderAll();
+    }
+
+    /* ---------- Scoring (active period only) ---------- */
+
+    function changeScore(teamId, delta) {
+      const p = cur();
+      const team = p.teams.find(t => t.id === teamId);
+      if (!team || !Number.isFinite(delta) || delta === 0) return;
+      p.history.push({ id: teamId, delta: delta });
+      team.score += delta;
+      saveState();
+      renderLeaderboard();
+      renderTeamScores();
+      renderPeriodTabs();
+    }
+
+    function applyCustom(teamId) {
+      const input = document.getElementById('custom-' + teamId);
+      const val = parseInt(input.value, 10);
+      if (Number.isFinite(val) && val !== 0) {
+        changeScore(teamId, val);
+        input.value = '';
+      }
+    }
+
+    function undoLast() {
+      const p = cur();
+      const last = p.history.pop();
+      if (!last) return;
+      const team = p.teams.find(t => t.id === last.id);
+      if (team) team.score -= last.delta;
+      saveState();
+      renderLeaderboard();
+      renderTeamScores();
+      renderPeriodTabs();
+    }
+
+    function resetScores() {
+      const p = cur();
+      if (!confirm('Reset every tribe score in "' + p.name + '" to 0?\n\nOther periods are not affected.')) return;
+      p.teams.forEach(t => { t.score = 0; });
+      p.history = [];
+      saveState();
+      renderAll();
+    }
+
+    function renameTeam(teamId, newName) {
+      const team = cur().teams.find(t => t.id === teamId);
+      if (!team) return;
+      team.name = newName;
+      saveState();
+      renderLeaderboard();  // safe: does not touch the input being typed in
+    }
+
+    function addTribe() {
+      const p = cur();
+      const preset = TRIBE_PRESETS[p.teams.length % TRIBE_PRESETS.length];
+      const id = p.teams.reduce((m, t) => Math.max(m, t.id), 0) + 1;
+      p.teams.push({ id: id, name: preset.name, color: preset.color, score: 0, icon: '🦈', logo: '' });
+      saveState();
+      renderAll();
+    }
+
+    function removeTribe(teamId) {
+      const p = cur();
+      const team = p.teams.find(t => t.id === teamId);
+      if (!team) return;
+      if (!confirm('Remove "' + team.name + '" from ' + p.name + '?')) return;
+      p.teams = p.teams.filter(t => t.id !== teamId);
+      p.history = p.history.filter(h => h.id !== teamId);
+      saveState();
+      renderAll();
+    }
+
+    function updatePresets() {
+      state.presets = [0, 1, 2, 3].map(i => {
+        const v = parseInt(document.getElementById('p' + i).value, 10);
+        return Number.isFinite(v) ? v : state.presets[i];
+      });
+      saveState();
+      renderTeams();
+    }
+
+    /* ---------- Apex / idols ---------- */
+
+    function addApexRow() {
+      cur().apex.push({ name: '', chal: '', bonus: '', idol: '', total: '' });
+      saveState();
+      renderTables();
+    }
+
+    function addIdolRow() {
+      const p = cur();
+      p.idols.push({ num: p.idols.length + 1, loc: '', by: '', used: '' });
+      saveState();
+      renderTables();
+    }
+
+    function editApex(i, field, value) {
+      const row = cur().apex[i];
+      if (!row) return;
+      row[field] = value;
+      saveState();
+    }
+
+    function editIdol(i, field, value) {
+      const row = cur().idols[i];
+      if (!row) return;
+      row[field] = value;
+      saveState();
+    }
+
+    /* ---------- Logos & media ---------- */
+
+    function setBrandLogo(value) {
+      state.brandLogo = value;
+      saveState();
+      renderBrand();
+    }
+
+    function clearBrandLogo() {
+      state.brandLogo = '';
+      saveState();
+      renderBrand();
+      renderMedia();
+    }
+
+    function setTeamLogo(teamId, value) {
+      const team = cur().teams.find(t => t.id === teamId);
+      if (!team) return;
+      team.logo = value;
+      saveState();
+      renderLeaderboard();
+      refreshThumb('thumb-team-' + teamId, teamLogo(team), team.icon);
+    }
+
+    function clearTeamLogo(teamId) {
+      setTeamLogo(teamId, '');
+      renderMedia();
+    }
+
+    function setEventMedia(key, value) {
+      state.eventMedia[key] = value;
+      saveState();
+    }
+
+    function clearEventMedia(key) {
+      state.eventMedia[key] = '';
+      saveState();
+      renderMedia();
+    }
+
+    // Uploaded pictures are shrunk before they are stored: localStorage holds only a few
+    // megabytes, and a phone photo on its own would blow past that and break saving.
+    function uploadImage(input, apply) {
+      const file = input.files && input.files[0];
+      input.value = '';
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function () {
+        const img = new Image();
+        img.onload = function () {
+          const max = 320;
+          const scale = Math.min(1, max / Math.max(img.width, img.height));
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          let out;
+          try { out = canvas.toDataURL('image/png'); } catch (e) { out = String(reader.result); }
+          if (out.length > 700000) out = canvas.toDataURL('image/jpeg', 0.85);
+          apply(out);
+          renderMedia();
+        };
+        img.onerror = function () { alert('That file could not be read as an image.'); };
+        img.src = String(reader.result);
+      };
+      reader.onerror = function () { alert('That file could not be read.'); };
+      reader.readAsDataURL(file);
+    }
+
+    /* ---------- Backup ---------- */
+
+    function downloadBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const d = new Date();
+      const stamp = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      a.href = url;
+      a.download = 'shark-mindset-backup-' + stamp + '.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function restoreBackup(input) {
+      const file = input.files && input.files[0];
+      input.value = '';
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function () {
+        let parsed;
+        try { parsed = JSON.parse(String(reader.result)); }
+        catch (e) { alert('That file is not a Shark Mindset backup — it is not readable as JSON.'); return; }
+        if (!parsed || !Array.isArray(parsed.periods) || !parsed.periods.length) {
+          alert('That file does not look like a Shark Mindset backup (no periods in it).');
+          return;
+        }
+        const count = parsed.periods.length;
+        if (!confirm('Replace everything currently in this browser with the backup (' + count + ' period' + (count === 1 ? '' : 's') + ')?\n\nDownload a backup first if you are not sure.')) return;
+        state = normalize(parsed);
+        saveState();
+        renderAll();
+        alert('Backup restored.');
+      };
+      reader.onerror = function () { alert('That file could not be read.'); };
+      reader.readAsText(file);
+    }
+
+    /* ---------- Rendering ---------- */
+
+    function switchTab(id) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('#sectionNav button').forEach(b => b.classList.remove('active'));
+      const panel = document.getElementById('tab-' + id);
+      if (panel) panel.classList.add('active');
+      const btn = document.querySelector('#sectionNav button[data-section="' + id + '"]');
+      if (btn) btn.classList.add('active');
+      // Tribe names can have been edited since this tab was last drawn.
+      if (id === 'media') renderMedia();
+    }
+
+    function renderPeriodTabs() {
+      const wrap = document.getElementById('periodTabs');
+      wrap.innerHTML = state.periods.map(p => {
+        const total = p.teams.reduce((sum, t) => sum + t.score, 0);
+        return '<button class="period-tab' + (p.id === state.activePeriodId ? ' active' : '') + '"' +
+          ' onclick="switchPeriod(' + p.id + ')">' + escapeHtml(p.name) +
+          '<span class="count">' + total + ' pts</span></button>';
+      }).join('') +
+      '<button class="add-period hide-in-tv" onclick="addPeriod()">+ Add period</button>';
+    }
+
+    function renderNowBar() {
+      document.getElementById('nowName').textContent = cur().name;
+      document.getElementById('mediaPeriodName').textContent = cur().name;
+      document.getElementById('resetBtn').textContent = 'Reset ' + cur().name + ' scores';
+    }
+
+    function logoHtml(cls, logo, fallback, id) {
+      const classes = cls + (logo ? ' has-img' : '');
+      const idAttr = id ? ' id="' + escapeHtml(id) + '"' : '';
+      const img = logo
+        ? '<img alt="" src="' + escapeHtml(logo) + '" onerror="imgFailed(this)" />'
+        : '<img alt="" />';
+      return '<div class="' + classes + '"' + idAttr + '>' + img + '<span>' + escapeHtml(fallback) + '</span></div>';
+    }
+
+    // A path that does not exist yet falls back to the shark emoji instead of a broken image.
+    function imgFailed(img) {
+      if (img.parentNode) img.parentNode.classList.remove('has-img');
+      img.removeAttribute('src');
+    }
+    window.imgFailed = imgFailed;
+
+    function renderBrand() {
+      refreshThumb('brandLogoSlot', brandLogo(), '🦈');
+    }
+
     function renderLeaderboard() {
+      const p = cur();
       const grid = document.getElementById('leaderboardGrid');
-      const sorted = [...state.teams].sort((a, b) => b.score - a.score);
-      grid.innerHTML = sorted.map((t, idx) => `
-        <div class="lb-card" style="border-top-color: ${t.color}">
-          <span class="rank-badge">#${idx + 1}</span>
-          <div class="tribe-logo-slot" title="Logo slot">${t.icon}</div>
-          <div class="lb-name">${escapeHtml(t.name)}</div>
-          <div class="lb-score" style="color: ${t.color}">${t.score}</div>
-          <div class="lb-label">Points</div>
-        </div>
-      `).join('');
+      if (!p.teams.length) {
+        grid.innerHTML = '<div class="empty-note">No tribes in ' + escapeHtml(p.name) +
+          ' yet. Go to <strong>Add Points</strong> and press “Add tribe”.</div>';
+        return;
+      }
+      const sorted = p.teams.slice().sort((a, b) => b.score - a.score);
+      const topScore = sorted[0].score;
+      grid.innerHTML = sorted.map((t, idx) => {
+        const isLeader = topScore > 0 && t.score === topScore;
+        return '<div class="lb-card' + (isLeader ? ' leader' : '') + '" style="border-top-color:' + escapeHtml(t.color) + '">' +
+          '<span class="rank-badge">' + (isLeader ? '👑 #1' : '#' + (idx + 1)) + '</span>' +
+          logoHtml('tribe-logo-slot', teamLogo(t), t.icon) +
+          '<div class="lb-name">' + escapeHtml(t.name) + '</div>' +
+          '<div class="lb-score" style="color:' + escapeHtml(t.color) + '">' + t.score + '</div>' +
+          '<div class="lb-label">Points</div>' +
+        '</div>';
+      }).join('');
     }
 
     function renderTeams() {
       [0, 1, 2, 3].forEach(i => {
         const el = document.getElementById('p' + i);
-        if (el) el.value = state.presets[i];
+        if (el && document.activeElement !== el) el.value = state.presets[i];
       });
+      const p = cur();
       const grid = document.getElementById('teamsGrid');
-      grid.innerHTML = state.teams.map(t => `
-        <div class="team-card" style="border-left-color: ${t.color}">
-          <div class="team-header">
-            <input class="team-name-input" value="${escapeHtml(t.name)}" onchange="renameTeam(${t.id}, this.value)" />
-            <div class="team-score-pill" style="color: ${t.color}">${t.score}</div>
-          </div>
-          <div class="preset-row">
-            ${state.presets.map(p => `<button class="btn-add" onclick="changeScore(${t.id}, ${p})">+${p}</button>`).join('')}
-          </div>
-          <div class="preset-row">
-            ${state.presets.map(p => `<button class="btn-sub" onclick="changeScore(${t.id}, ${-p})">-${p}</button>`).join('')}
-          </div>
-          <div class="custom-row">
-            <input type="number" id="custom-${t.id}" placeholder="Custom (+/-)" />
-            <button class="primary" onclick="applyCustom(${t.id})">Apply</button>
-          </div>
-        </div>
-      `).join('');
+      if (!p.teams.length) {
+        grid.innerHTML = '<div class="empty-note">No tribes yet — press “Add tribe”.</div>';
+        return;
+      }
+      grid.innerHTML = p.teams.map(t =>
+        '<div class="team-card" style="border-left-color:' + escapeHtml(t.color) + '">' +
+          '<div class="team-header">' +
+            '<input class="team-name-input" id="name-' + t.id + '" value="' + escapeHtml(t.name) + '" aria-label="Tribe name" ' +
+              'oninput="renameTeam(' + t.id + ', this.value)" />' +
+            '<div class="team-score-pill" id="pill-' + t.id + '" style="color:' + escapeHtml(t.color) + '">' + t.score + '</div>' +
+          '</div>' +
+          '<div class="preset-row">' +
+            state.presets.map(v => '<button class="btn-add" onclick="changeScore(' + t.id + ',' + v + ')">+' + v + '</button>').join('') +
+          '</div>' +
+          '<div class="preset-row">' +
+            state.presets.map(v => '<button class="btn-sub" onclick="changeScore(' + t.id + ',' + (-v) + ')">-' + v + '</button>').join('') +
+          '</div>' +
+          '<div class="custom-row">' +
+            '<input type="number" id="custom-' + t.id + '" placeholder="Custom (+/-)" aria-label="Custom points" />' +
+            '<button class="primary" onclick="applyCustom(' + t.id + ')">Apply</button>' +
+          '</div>' +
+          '<div class="card-footer">' +
+            '<button class="tiny danger-outline" onclick="removeTribe(' + t.id + ')">Remove tribe</button>' +
+          '</div>' +
+        '</div>'
+      ).join('');
+    }
+
+    // Updates just the numbers, so scoring never wipes out half-typed names.
+    function renderTeamScores() {
+      cur().teams.forEach(t => {
+        const pill = document.getElementById('pill-' + t.id);
+        if (pill) pill.textContent = t.score;
+      });
     }
 
     function renderTables() {
-      document.getElementById('apexBody').innerHTML = state.apex.map((r, i) => `
-        <tr>
-          <td><input value="${escapeHtml(r.name)}" onchange="state.apex[${i}].name=this.value;saveState()" placeholder="Name" /></td>
-          <td><input value="${escapeHtml(r.chal)}" onchange="state.apex[${i}].chal=this.value;saveState()" placeholder="0" /></td>
-          <td><input value="${escapeHtml(r.bonus)}" onchange="state.apex[${i}].bonus=this.value;saveState()" placeholder="0" /></td>
-          <td><input value="${escapeHtml(r.idol)}" onchange="state.apex[${i}].idol=this.value;saveState()" placeholder="—" /></td>
-          <td><input value="${escapeHtml(r.total)}" onchange="state.apex[${i}].total=this.value;saveState()" placeholder="0" /></td>
-        </tr>
-      `).join('');
+      const p = cur();
+      document.getElementById('apexBody').innerHTML = p.apex.map((r, i) =>
+        '<tr>' +
+          '<td><input id="apex-' + i + '-name" value="' + escapeHtml(r.name) + '" placeholder="Name" oninput="editApex(' + i + ',\'name\',this.value)" /></td>' +
+          '<td><input id="apex-' + i + '-chal" value="' + escapeHtml(r.chal) + '" placeholder="0" oninput="editApex(' + i + ',\'chal\',this.value)" /></td>' +
+          '<td><input id="apex-' + i + '-bonus" value="' + escapeHtml(r.bonus) + '" placeholder="0" oninput="editApex(' + i + ',\'bonus\',this.value)" /></td>' +
+          '<td><input id="apex-' + i + '-idol" value="' + escapeHtml(r.idol) + '" placeholder="—" oninput="editApex(' + i + ',\'idol\',this.value)" /></td>' +
+          '<td><input id="apex-' + i + '-total" value="' + escapeHtml(r.total) + '" placeholder="0" oninput="editApex(' + i + ',\'total\',this.value)" /></td>' +
+        '</tr>'
+      ).join('') || '<tr><td colspan="5" class="empty-note">No rows yet.</td></tr>';
 
-      document.getElementById('idolsBody').innerHTML = state.idols.map((r, i) => `
-        <tr>
-          <td><strong>#${r.num}</strong></td>
-          <td><input value="${escapeHtml(r.loc)}" onchange="state.idols[${i}].loc=this.value;saveState()" placeholder="Location" /></td>
-          <td><input value="${escapeHtml(r.by)}" onchange="state.idols[${i}].by=this.value;saveState()" placeholder="Student" /></td>
-          <td><input value="${escapeHtml(r.used)}" onchange="state.idols[${i}].used=this.value;saveState()" placeholder="Power used" /></td>
-        </tr>
-      `).join('');
+      document.getElementById('idolsBody').innerHTML = p.idols.map((r, i) =>
+        '<tr>' +
+          '<td><strong>#' + escapeHtml(r.num) + '</strong></td>' +
+          '<td><input id="idol-' + i + '-loc" value="' + escapeHtml(r.loc) + '" placeholder="Location" oninput="editIdol(' + i + ',\'loc\',this.value)" /></td>' +
+          '<td><input id="idol-' + i + '-by" value="' + escapeHtml(r.by) + '" placeholder="Student" oninput="editIdol(' + i + ',\'by\',this.value)" /></td>' +
+          '<td><input id="idol-' + i + '-used" value="' + escapeHtml(r.used) + '" placeholder="Power used" oninput="editIdol(' + i + ',\'used\',this.value)" /></td>' +
+        '</tr>'
+      ).join('') || '<tr><td colspan="4" class="empty-note">No idols yet.</td></tr>';
+    }
+
+    function renderMedia() {
+      const brandPath = document.getElementById('brandPath');
+      if (brandPath && document.activeElement !== brandPath) {
+        brandPath.value = isUpload(state.brandLogo) ? '' : state.brandLogo;
+      }
+      refreshThumb('brandThumb', brandLogo(), '🦈');
+
+      const p = cur();
+      document.getElementById('tribeMediaBody').innerHTML = p.teams.map(t => {
+        const committed = committedTribeLogo(t.name);
+        let note = '';
+        if (isUpload(t.logo)) note = 'Uploaded picture in use';
+        else if (!t.logo && committed) note = 'Using ' + committed + ' from assets/media.js';
+        else if (t.logo && committed) note = 'Overriding assets/media.js on this computer';
+        return '<tr>' +
+          '<td class="thumb-cell">' + logoHtml('thumb', teamLogo(t), t.icon, 'thumb-team-' + t.id) + '</td>' +
+          '<td><strong>' + escapeHtml(t.name) + '</strong></td>' +
+          '<td class="path-cell"><input type="text" value="' + escapeHtml(isUpload(t.logo) ? '' : t.logo) + '" ' +
+            'placeholder="assets/logos/' + slug(t.name) + '.png" ' +
+            'oninput="setTeamLogo(' + t.id + ', this.value)" />' +
+            (note ? '<div class="lb-label" style="margin-top:4px">' + escapeHtml(note) + '</div>' : '') +
+          '</td>' +
+          '<td class="act-cell">' +
+            '<button class="tiny" onclick="document.getElementById(\'file-team-' + t.id + '\').click()">Upload…</button> ' +
+            '<button class="tiny danger-outline" onclick="clearTeamLogo(' + t.id + ')">Clear</button>' +
+            '<input type="file" id="file-team-' + t.id + '" accept="image/*" ' +
+              'onchange="uploadImage(this, function(v){ setTeamLogo(' + t.id + ', v); })" />' +
+          '</td>' +
+        '</tr>';
+      }).join('') || '<tr><td colspan="4" class="empty-note">No tribes in this period yet.</td></tr>';
+
+      document.getElementById('eventMediaBody').innerHTML = Object.keys(EVENT_LABELS).map(key => {
+        const own = state.eventMedia[key] || '';
+        const committed = (SHARK_MEDIA.events && SHARK_MEDIA.events[key]) || '';
+        const note = !own && committed ? 'Using ' + committed + ' from assets/media.js'
+                   : (own && committed ? 'Overriding assets/media.js on this computer' : '');
+        return '<tr>' +
+          '<td><strong>' + EVENT_LABELS[key] + '</strong></td>' +
+          '<td class="path-cell"><input type="text" value="' + escapeHtml(own) + '" ' +
+            'placeholder="assets/video/' + key + '.mp4" oninput="setEventMedia(\'' + key + '\', this.value)" />' +
+            (note ? '<div class="lb-label" style="margin-top:4px">' + escapeHtml(note) + '</div>' : '') +
+          '</td>' +
+          '<td class="act-cell">' +
+            '<button class="tiny" onclick="triggerEvent(\'' + key + '\')">Test</button> ' +
+            '<button class="tiny danger-outline" onclick="clearEventMedia(\'' + key + '\')">Clear</button>' +
+          '</td>' +
+        '</tr>';
+      }).join('');
+    }
+
+    function refreshThumb(id, src, fallback) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const img = el.querySelector('img');
+      if (src) {
+        el.classList.add('has-img');
+        if (img) { img.onerror = function () { imgFailed(img); }; img.src = src; }
+      } else {
+        el.classList.remove('has-img');
+        if (img) img.removeAttribute('src');
+      }
+    }
+
+    function isUpload(v) { return typeof v === 'string' && v.indexOf('data:') === 0; }
+
+    function slug(name) {
+      return String(name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'tribe';
     }
 
     function renderAll() {
+      renderBrand();
+      renderPeriodTabs();
+      renderNowBar();
       renderLeaderboard();
       renderTeams();
       renderTables();
+      renderMedia();
     }
 
-    /* TV Mode & AirPlay */
+    /* ---------- TV mode ---------- */
+
     function openTVWindow() {
       const url = new URL(window.location.href);
       url.searchParams.set('mode', 'tv');
       window.open(url.toString(), 'SharkTV', 'width=1280,height=720');
-      switchTab('add', document.querySelectorAll('nav button')[1]);
+      switchTab('add');
     }
 
     function toggleTVMode() {
@@ -749,66 +1460,272 @@
         document.body.classList.contains('tv-mode') ? 'Exit TV' : 'TV View';
     }
 
-    /* Event Animations */
-    const EVENTS = {
-      buffs: { icon: '🧣', title: 'Drop Your Buffs', sub: 'New tribes. New alliances.' },
-      tribal: { icon: '🔥', title: 'Tribal Council', sub: 'Time to face the vote.' },
-      idol: { icon: '🦷', title: 'Hidden Idol Played', sub: 'The game just changed.' },
-      merge: { icon: '🌊', title: 'The Merge', sub: 'One tribe. Every shark for themselves.' }
-    };
+    /* ---------- Events ---------- */
 
     function triggerEvent(key) {
-      const payload = EVENTS[key];
+      const base = EVENTS[key];
+      if (!base) return;
+      const payload = { icon: base.icon, title: base.title, sub: base.sub, media: eventMedia(key) };
+      broadcastEvent(payload);
+    }
+
+    // Reaches both the second window on this computer and her other signed-in devices.
+    function broadcastEvent(payload) {
       showOverlay(payload);
-      if (channel) channel.postMessage({ type: 'EVENT', payload });
+      if (channel) { try { channel.postMessage({ type: 'EVENT', payload: payload }); } catch (e) {} }
+      if (window.SharkSync) SharkSync.sendEvent(payload);
     }
 
     function triggerImmunityPicker() {
-      const names = state.teams.map((t, i) => `${i + 1}. ${t.name}`).join('\n');
-      const choice = prompt(`Which tribe won Immunity? (Enter 1-${state.teams.length})\n${names}`);
+      const p = cur();
+      if (!p.teams.length) return;
+      const names = p.teams.map((t, i) => (i + 1) + '. ' + t.name).join('\n');
+      const choice = prompt('Which tribe won Immunity in ' + p.name + '? (Enter 1-' + p.teams.length + ')\n' + names);
       const idx = parseInt(choice, 10) - 1;
-      if (idx >= 0 && idx < state.teams.length) {
+      if (idx >= 0 && idx < p.teams.length) {
         const payload = {
           icon: '🛡️',
           title: 'Immunity Winner',
-          sub: `${state.teams[idx].name} are safe tonight!`
+          sub: p.teams[idx].name + ' are safe tonight!',
+          media: eventMedia('immunity')
         };
-        showOverlay(payload);
-        if (channel) channel.postMessage({ type: 'EVENT', payload });
+        broadcastEvent(payload);
       }
     }
 
+    const VIDEO_RE = /\.(mp4|webm|ogv|ogg|mov|m4v)(\?.*)?$/i;
+
     function showOverlay(payload) {
-      document.getElementById('overlayIcon').textContent = payload.icon;
-      document.getElementById('overlayTitle').textContent = payload.title;
-      document.getElementById('overlaySub').textContent = payload.sub;
+      if (!payload) return;
+      const mediaBox = document.getElementById('overlayMedia');
+      mediaBox.innerHTML = '';
+      const src = payload.media || '';
+      const icon = document.getElementById('overlayIcon');
+      icon.textContent = payload.icon || '';
+      icon.classList.toggle('hidden', !!src);
+
+      // A missing or unplayable file must never leave a blank screen mid-lesson:
+      // drop the dead element and put the emoji back.
+      function mediaFailed(el) {
+        el.remove();
+        icon.classList.remove('hidden');
+      }
+
+      if (src) {
+        if (VIDEO_RE.test(src)) {
+          const v = document.createElement('video');
+          v.src = src;
+          v.autoplay = true;
+          v.playsInline = true;
+          v.controls = false;
+          v.onerror = function () { mediaFailed(v); };
+          mediaBox.appendChild(v);
+          // Browsers block unmuted autoplay unless a click started it; fall back to silent.
+          const attempt = v.play();
+          if (attempt && attempt.catch) {
+            attempt.catch(function () { v.muted = true; v.play().catch(function () {}); });
+          }
+        } else {
+          const img = document.createElement('img');
+          img.onerror = function () { mediaFailed(img); };
+          img.alt = '';
+          img.src = src;
+          mediaBox.appendChild(img);
+        }
+      }
+      document.getElementById('overlayTitle').textContent = payload.title || '';
+      document.getElementById('overlaySub').textContent = payload.sub || '';
       document.getElementById('overlay').classList.add('show');
     }
 
     function dismissOverlay(broadcast) {
       document.getElementById('overlay').classList.remove('show');
-      if (broadcast && channel) channel.postMessage({ type: 'DISMISS' });
+      const mediaBox = document.getElementById('overlayMedia');
+      mediaBox.querySelectorAll('video').forEach(v => { try { v.pause(); } catch (e) {} });
+      mediaBox.innerHTML = '';
+      if (broadcast) {
+        if (channel) { try { channel.postMessage({ type: 'DISMISS' }); } catch (e) {} }
+        if (window.SharkSync) SharkSync.sendDismiss();
+      }
     }
 
-    document.addEventListener('keydown', (e) => {
+    document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') dismissOverlay(true);
     });
 
     function escapeHtml(str) {
-      return String(str)
+      return String(str === undefined || str === null ? '' : str)
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
 
-    // Auto-enter TV mode if opened with ?mode=tv
     if (new URLSearchParams(window.location.search).get('mode') === 'tv') {
       document.body.classList.add('tv-mode');
       document.getElementById('toggleTvBtn').textContent = 'Exit TV';
     }
 
+    /* ---------- Accounts & cross-device sync ---------- */
+
+    let authMode = 'signin';
+
+    function openAuth() {
+      document.getElementById('authMsg').textContent = '';
+      document.getElementById('authModal').classList.add('show');
+      document.getElementById('authEmail').focus();
+    }
+
+    function closeAuth() {
+      document.getElementById('authModal').classList.remove('show');
+    }
+
+    function toggleAuthMode() {
+      authMode = authMode === 'signin' ? 'signup' : 'signin';
+      const signup = authMode === 'signup';
+      document.getElementById('authTitle').textContent = signup ? 'Create your account' : 'Sign in';
+      document.getElementById('authSub').textContent = signup
+        ? 'Anything already on this computer moves into your new account.'
+        : 'Your periods, scores and logos follow you to any device you sign in on.';
+      document.getElementById('authSubmit').textContent = signup ? 'Create account' : 'Sign in';
+      document.getElementById('authToggle').textContent = signup ? 'I already have one' : 'Create account';
+      document.getElementById('authPassword').autocomplete = signup ? 'new-password' : 'current-password';
+      setAuthMsg('', '');
+    }
+
+    function setAuthMsg(text, kind) {
+      const el = document.getElementById('authMsg');
+      el.textContent = text;
+      el.className = 'auth-msg' + (kind ? ' ' + kind : '');
+    }
+
+    async function submitAuth(e) {
+      e.preventDefault();
+      const email = document.getElementById('authEmail').value.trim();
+      const password = document.getElementById('authPassword').value;
+      const btn = document.getElementById('authSubmit');
+      btn.disabled = true;
+      setAuthMsg(authMode === 'signup' ? 'Creating your account…' : 'Signing in…', '');
+
+      const res = authMode === 'signup'
+        ? await SharkSync.signUp(email, password)
+        : await SharkSync.signIn(email, password);
+
+      btn.disabled = false;
+      if (!res.ok) { setAuthMsg(res.message, 'bad'); return false; }
+      if (res.needsConfirmation) {
+        // Switch the form back to sign-in first: toggleAuthMode clears the message.
+        if (authMode === 'signup') toggleAuthMode();
+        setAuthMsg('Account created. Check ' + email + ' for a confirmation link, then sign in.', 'good');
+        return false;
+      }
+      document.getElementById('authPassword').value = '';
+      closeAuth();
+      return false;
+    }
+
+    async function doSignOut() {
+      if (!confirm('Sign out?\n\nEverything is saved to your account first, then cleared off this ' +
+                   'computer so the next person cannot see it. Sign in again to get it all back.')) return;
+      const res = await SharkSync.signOut();
+      if (res && !res.ok) { alert('Not signed out.\n\n' + res.message); return; }
+      renderAll();
+    }
+
+    function resetToDefaults() {
+      state = defaultState();
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      renderAll();
+    }
+
+    // A conflict means two devices both edited while out of touch. The server copy
+    // wins so the devices agree, but this device's version is never thrown away.
+    function showConflictBanner(key) {
+      const bar = document.getElementById('conflictBar');
+      if (!bar) return;
+      bar.dataset.key = key;
+      bar.classList.add('show');
+    }
+
+    function dismissConflict() {
+      document.getElementById('conflictBar').classList.remove('show');
+    }
+
+    function downloadRescued() {
+      const bar = document.getElementById('conflictBar');
+      const key = bar && bar.dataset.key;
+      if (!key) return;
+      let raw = null;
+      try { raw = localStorage.getItem(key); } catch (e) {}
+      if (!raw) { alert('That copy is no longer available.'); return; }
+      let parsed;
+      try { parsed = JSON.parse(raw); } catch (e) { alert('That copy could not be read.'); return; }
+      const blob = new Blob([JSON.stringify(parsed.data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'shark-mindset-this-device-copy.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      dismissConflict();
+    }
+
+    function renderAccount(user) {
+      const box = document.getElementById('accountBox');
+      if (!box) return;
+      if (!window.SharkSync || !SharkSync.isConfigured()) { box.innerHTML = ''; return; }
+      if (user) {
+        box.innerHTML = '<span class="account-email" title="' + escapeHtml(user.email) + '">' +
+          escapeHtml(user.email) + '</span><button class="tiny" onclick="doSignOut()">Sign out</button>';
+      } else {
+        box.innerHTML = '<button class="tiny primary" onclick="openAuth()">Sign in to sync</button>';
+      }
+    }
+
+    // A remote change must never yank the text field she is mid-sentence in.
+    function renderAllKeepingFocus() {
+      const active = document.activeElement;
+      const id = active && active.id ? active.id : null;
+      const start = active && active.selectionStart;
+      const end = active && active.selectionEnd;
+      renderAll();
+      if (id) {
+        const again = document.getElementById(id);
+        if (again) {
+          again.focus();
+          try { if (start != null) again.setSelectionRange(start, end); } catch (e) {}
+        }
+      }
+    }
+
+    function applyRemoteState(data) {
+      state = normalize(data);
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      renderAllKeepingFocus();
+      if (channel) { try { channel.postMessage({ type: 'SYNC', state: state }); } catch (e) {} }
+    }
+
+    if (window.SharkSync) {
+      SharkSync.init({
+        getState: function () { return state; },
+        onStatus: function (kind, detail) { cloudState = { kind: kind, detail: detail }; updateChip(); },
+        onUser: function (user) { renderAccount(user); },
+        onRemoteState: function (data) { applyRemoteState(data); },
+        onResetState: function () { resetToDefaults(); },
+        onConflict: function (key) { showConflictBanner(key); },
+        onRemoteEvent: function (payload) { showOverlay(payload); },
+        onRemoteDismiss: function () { dismissOverlay(false); }
+      });
+      renderAccount(null);
+    }
+
     renderAll();
+    // Write once on load so a migrated or repaired state is on disk immediately,
+    // and so the "Saved" chip is telling the truth before anything is edited.
+    saveState(false);
   </script>
 </body>
 </html>
