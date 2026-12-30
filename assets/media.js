@@ -21,7 +21,7 @@
 window.SHARK_MEDIA = {
 
   /* Logo in the top-left corner, e.g. 'assets/logos/shark-mindset.png' */
-  appLogo: '',
+  appLogo: 'assets/logos/app-logo.png',
 
   /* One logo per tribe, e.g. 'assets/logos/great-whites.png' */
   tribes: {

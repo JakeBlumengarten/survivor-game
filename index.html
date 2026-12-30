@@ -63,6 +63,16 @@
     .logo-slot.has-img img, .tribe-logo-slot.has-img img { display: block; }
     .logo-slot.has-img span, .tribe-logo-slot.has-img span { display: none; }
 
+    /* The app badge is a wide oval, not a square avatar like the tribe logos.
+       Give it room and show the whole thing instead of cropping the sides. */
+    #brandLogoSlot.has-img { width: 58px; height: 44px; border: none; background: none; }
+    #brandLogoSlot.has-img img { object-fit: contain; }
+    @media (min-width: 720px) {
+      #brandLogoSlot.has-img { width: 76px; height: 58px; }
+    }
+    /* On the TV the badge is the thing people see from the back row. */
+    body.tv-mode #brandLogoSlot.has-img { width: 150px; height: 114px; }
+
     .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
     /* ---------- Buttons ---------- */
