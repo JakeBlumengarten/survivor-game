@@ -3,6 +3,30 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Content Security Policy. The important parts:
+         script-src 'self'  - code may only come from this site. Even if someone
+                              injected a <script src> pointing elsewhere, it will not load.
+         connect-src        - the page may only talk to this site and the school's own
+                              Supabase project. Data cannot be sent anywhere else.
+         object-src 'none'  - no Flash/embeds. frame-ancestors - nobody can frame this
+                              page to trick a teacher into clicking through it.
+       'unsafe-inline' is required because the buttons use inline handlers; it still
+       blocks loading code from any outside origin, which is the realistic risk here. -->
+  <meta http-equiv="Content-Security-Policy" content="
+    default-src 'self';
+    script-src 'self' 'unsafe-inline';
+    style-src 'self' 'unsafe-inline';
+    img-src 'self' data: blob:;
+    media-src 'self' data: blob:;
+    font-src 'self';
+    connect-src 'self' https://imkungnegnipeanydasr.supabase.co wss://imkungnegnipeanydasr.supabase.co;
+    form-action 'none';
+    base-uri 'none';
+    object-src 'none';
+    frame-ancestors 'none';
+  " />
+  <meta name="referrer" content="no-referrer" />
   <title>Shark Mindset — Survivor Point Tracker</title>
   <style>
     :root {
@@ -604,7 +628,10 @@
   <!-- Logos and videos committed to the repo. Edit assets/media.js, not this file. -->
   <script src="assets/media.js"></script>
   <!-- Cloud sync. Works without these: the app just saves in this browser only. -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.min.js"></script>
+  <!-- Self-hosted on purpose. Loading this from a CDN would let that CDN run code
+       with access to whoever is signed in, and would need a second domain past the
+       school web filter. This copy is the file npm publishes for 2.121.0. -->
+  <script src="assets/vendor/supabase-2.121.0.js"></script>
   <script src="assets/supabase-config.js"></script>
   <script src="assets/sync.js"></script>
 
