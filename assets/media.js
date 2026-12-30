@@ -25,12 +25,12 @@ window.SHARK_MEDIA = {
 
   /* One logo per tribe, e.g. 'assets/logos/great-whites.png' */
   tribes: {
-    'Great Whites': 'assets/logos/great-whites.svg',
-    'Hammerheads':  'assets/logos/hammerheads.svg',
-    'Makos':        'assets/logos/makos.svg',
-    'Tiger Sharks': 'assets/logos/tiger-sharks.svg',
-    'Bull Sharks':  'assets/logos/bull-sharks.svg',
-    'Blacktips':    'assets/logos/blacktips.svg'
+    'Great Whites': '',
+    'Hammerheads':  '',
+    'Makos':        '',
+    'Tiger Sharks': '',
+    'Bull Sharks':  '',
+    'Blacktips':    ''
   },
 
   /* Full-screen video or image for each TV Event button.

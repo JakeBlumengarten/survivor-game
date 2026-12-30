@@ -406,6 +406,63 @@
       font-size: clamp(16px, 3.4vh, 34px); margin-top: 0;
     }
 
+    /* ---------- Customize: tribe cards ---------- */
+    .tribe-cards {
+      display: grid; gap: 14px;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    }
+    .tribe-card {
+      border: 1px solid var(--border); border-radius: 14px; padding: 14px;
+      background: var(--surface); border-top: 5px solid var(--border);
+    }
+    .tribe-card .tc-top { display: flex; align-items: center; gap: 12px; }
+    .tribe-card .tc-logo {
+      width: 62px; height: 62px; border-radius: 50%; overflow: hidden; flex-shrink: 0;
+      border: 1px solid var(--border); background: var(--bg);
+      display: flex; align-items: center; justify-content: center; font-size: 28px;
+      cursor: pointer; padding: 0;
+    }
+    .tribe-card .tc-logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .tribe-card .tc-name {
+      flex: 1; min-width: 0; font-size: 16px; font-weight: 800;
+      border: 1px solid transparent; border-radius: 8px; padding: 7px 8px;
+      background: transparent; color: var(--text); font-family: inherit;
+    }
+    .tribe-card .tc-name:focus { outline: none; border-color: var(--border); background: var(--bg); }
+    .tc-section { margin-top: 12px; }
+    .tc-label {
+      font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em;
+      color: var(--muted); font-weight: 700; margin-bottom: 6px;
+    }
+    .swatches { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    .swatch {
+      width: 26px; height: 26px; border-radius: 50%; padding: 0;
+      border: 2px solid transparent; cursor: pointer; flex-shrink: 0;
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,0.12);
+    }
+    .swatch.on { border-color: var(--text); }
+    .swatch-custom {
+      width: 26px; height: 26px; padding: 0; border: 1px solid var(--border);
+      border-radius: 50%; background: none; cursor: pointer; flex-shrink: 0;
+    }
+    .badge-picker { display: flex; flex-wrap: wrap; gap: 7px; }
+    .badge-opt {
+      width: 42px; height: 42px; border-radius: 50%; padding: 2px;
+      border: 2px solid transparent; background: var(--bg); cursor: pointer;
+    }
+    .badge-opt.on { border-color: var(--text); }
+    .badge-opt img { width: 100%; height: 100%; display: block; }
+    .tc-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
+    details.advanced { margin-top: 12px; }
+    details.advanced summary {
+      cursor: pointer; font-size: 12px; color: var(--muted); font-weight: 700;
+    }
+    details.advanced input[type="text"] {
+      width: 100%; margin-top: 8px; padding: 8px 10px;
+      border: 1px solid var(--border); border-radius: 8px;
+      font-family: inherit; font-size: 13px; color: var(--text); background: var(--bg);
+    }
+
     /* ---------- Event overlay ---------- */
     #overlay {
       position: fixed; inset: 0; background: rgba(15, 23, 42, 0.95);
@@ -427,6 +484,77 @@
     }
     .overlay-sub { font-size: clamp(17px, 2.5vw, 27px); color: #cbd5e1; margin-top: 10px; animation: slideUp 0.55s ease; }
     .overlay-hint { position: absolute; bottom: 22px; font-size: 13px; color: #94a3b8; }
+    /* On the TV the hint collided with the subtitle, and nobody taps a TV. */
+    body.tv-mode .overlay-hint { display: none; }
+
+    /* ---------- Tribal Council scene ----------
+       Drawn here rather than played from a video file, so it works on a fresh
+       copy with nothing downloaded, and still looks right on a big screen. */
+    #overlay.tribal { background: radial-gradient(ellipse at 50% 68%, #3b1d05 0%, #190c02 45%, #06030a 100%); }
+    .tribal-scene {
+      position: relative; width: min(760px, 92vw); height: clamp(170px, 30vh, 300px);
+      margin-bottom: 6px; flex-shrink: 0;
+    }
+    .tribal-scene .ground {
+      position: absolute; left: 0; right: 0; bottom: -6%; height: 44%;
+      background: radial-gradient(ellipse at 50% 100%, rgba(255,140,30,0.22), rgba(0,0,0,0) 72%);
+    }
+    .torch { position: absolute; bottom: 8%; width: 13%; height: 74%; transform-origin: 50% 100%; }
+    .torch.t1 { left: 4%;  animation: torchSway 3.6s ease-in-out infinite; }
+    .torch.t2 { left: 25%; animation: torchSway 4.3s ease-in-out infinite 0.4s; }
+    .torch.t3 { right: 25%; animation: torchSway 3.9s ease-in-out infinite 0.8s; }
+    .torch.t4 { right: 4%; animation: torchSway 4.6s ease-in-out infinite 0.2s; }
+    .torch .pole {
+      position: absolute; bottom: 0; left: 45%; width: 10%; height: 66%;
+      background: linear-gradient(90deg, #3a2210, #a96b32 45%, #5f3a1a);
+      border-radius: 4px;
+      box-shadow: 0 0 14px rgba(255, 150, 50, 0.35);
+    }
+    .flame {
+      position: absolute; bottom: 56%; left: 50%; width: 42%; aspect-ratio: 1 / 1.7;
+      transform: translateX(-50%);
+      background: radial-gradient(ellipse at 50% 75%, #fff3b0 0%, #ffbe2e 32%, #ff6a00 62%, rgba(255,60,0,0) 78%);
+      border-radius: 50% 50% 46% 46% / 72% 72% 28% 28%;
+      filter: blur(0.4px);
+      animation: flicker 0.42s ease-in-out infinite alternate;
+    }
+    .flame.core {
+      width: 20%; bottom: 60%;
+      background: radial-gradient(ellipse at 50% 70%, #ffffff 0%, #ffe68a 45%, rgba(255,200,60,0) 75%);
+      animation-duration: 0.3s;
+    }
+    .ember {
+      position: absolute; width: 4px; height: 4px; border-radius: 50%;
+      background: #ffb039; bottom: 55%; opacity: 0;
+      animation: emberRise 2.8s linear infinite;
+    }
+    @keyframes torchSway {
+      0%, 100% { transform: rotate(-1.1deg); }
+      50%      { transform: rotate(1.1deg); }
+    }
+    @keyframes flicker {
+      0%   { transform: translateX(-50%) scale(1, 1)       skewX(-2deg); opacity: 0.92; }
+      100% { transform: translateX(-50%) scale(0.9, 1.14)  skewX(2deg);  opacity: 1; }
+    }
+    @keyframes emberRise {
+      0%   { opacity: 0;   transform: translateY(0) translateX(0) scale(1); }
+      15%  { opacity: 0.9; }
+      100% { opacity: 0;   transform: translateY(-120px) translateX(14px) scale(0.3); }
+    }
+    #overlay.tribal .overlay-title {
+      color: #ffd79a; text-shadow: 0 0 26px rgba(255, 140, 20, 0.6);
+      animation: tribalTitle 1s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #overlay.tribal .overlay-sub { color: #e8c08a; }
+    @keyframes tribalTitle {
+      0%   { opacity: 0; letter-spacing: 0.5em; transform: scale(1.06); }
+      100% { opacity: 1; letter-spacing: -0.02em; transform: scale(1); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .torch, .flame, .ember { animation: none; }
+      .ember { opacity: 0; }
+      #overlay.tribal .overlay-title { animation: fadeIn 0.3s ease; }
+    }
 
     /* The project badge rides in at the top of every event animation. */
     .overlay-brand {
@@ -502,7 +630,7 @@
     <button data-section="menu" onclick="switchTab('menu')">Point Menu</button>
     <button data-section="apex" onclick="switchTab('apex')">Apex Predators</button>
     <button data-section="idols" onclick="switchTab('idols')">Idols</button>
-    <button class="hide-in-tv" data-section="media" onclick="switchTab('media')">Logos &amp; Media</button>
+    <button class="hide-in-tv" data-section="media" onclick="switchTab('media')">Customize</button>
   </nav>
   </div>
 
@@ -633,19 +761,14 @@
       </div>
 
       <div class="card">
-        <h2>Tribe logos — <span id="mediaPeriodName">Period 1</span></h2>
-        <p class="hint">Set here, a logo applies to <strong>this period only</strong> — handy if
-          Period 1's Great Whites should look different from Period 3's. It travels with your
-          account when you are signed in. For a logo that applies to every period and every
-          teacher, add it to <code>assets/media.js</code> instead. Each row says where its logo
-          is coming from.</p>
-        <div class="table-wrap">
-          <table class="media-table">
-            <thead>
-              <tr><th class="thumb-cell">Logo</th><th>Tribe</th><th>Image path or URL</th><th class="act-cell">Actions</th></tr>
-            </thead>
-            <tbody id="tribeMediaBody"></tbody>
-          </table>
+        <h2>Tribes — <span id="mediaPeriodName">Period 1</span></h2>
+        <p class="hint">Rename a tribe, pick a colour, and give it a shark badge or your own
+          picture. What you set here applies to <strong>this period only</strong>, so Period 1 can
+          look nothing like Period 3. Use <strong>Copy this look to every period</strong> to match them up.</p>
+        <div id="tribeCards" class="tribe-cards"></div>
+        <div class="row" style="margin-top:16px">
+          <button onclick="addTribe()">+ Add a tribe</button>
+          <button onclick="copyLookToAllPeriods()">Copy this look to every period</button>
         </div>
       </div>
 
@@ -718,13 +841,94 @@
     const channel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('shark_mindset_sync_v3') : null;
 
     const TRIBE_PRESETS = [
-      { name: 'Great Whites', color: '#0ea5e9' },
-      { name: 'Hammerheads', color: '#8b5cf6' },
-      { name: 'Makos', color: '#10b981' },
-      { name: 'Tiger Sharks', color: '#f59e0b' },
-      { name: 'Bull Sharks', color: '#ef4444' },
-      { name: 'Blacktips', color: '#64748b' }
+      { name: 'Great Whites', color: '#0ea5e9', badge: 'great-white' },
+      { name: 'Hammerheads', color: '#8b5cf6', badge: 'hammerhead' },
+      { name: 'Makos', color: '#10b981', badge: 'mako' },
+      { name: 'Tiger Sharks', color: '#f59e0b', badge: 'tiger' },
+      { name: 'Bull Sharks', color: '#ef4444', badge: 'bull' },
+      { name: 'Blacktips', color: '#64748b', badge: 'blacktip' }
     ];
+
+    /* ---------- Shark badges, drawn in the browser ----------
+       These are generated here rather than loaded as files so that a badge
+       takes the tribe's colour. Picking pink for the Hammerheads has to give
+       a pink badge, which a fixed .svg file on disk could never do.
+       Keyed by shark, never by tribe name, so renaming a tribe keeps its art. */
+
+    const BADGE_NAVY = '#12304d';
+    const BADGES = {
+      'great-white': { label: 'Great white' },
+      'hammerhead':  { label: 'Hammerhead', hammer: true },
+      'mako':        { label: 'Mako', snout: 6 },
+      'tiger':       { label: 'Tiger shark', stripes: true },
+      'bull':        { label: 'Bull shark', fat: 5 },
+      'blacktip':    { label: 'Blacktip', tips: true }
+    };
+    const BADGE_KEYS = Object.keys(BADGES);
+
+    const badgeCache = {};
+
+    function sharkBadge(key, color) {
+      const spec = BADGES[key];
+      if (!spec) return '';
+      const col = isHexColor(color) ? color : '#0ea5e9';
+      const ck = key + '|' + col;
+      if (badgeCache[ck]) return badgeCache[ck];
+
+      const fat = spec.fat || 0, snout = spec.snout || 0;
+      const ry = 16 + fat, nose = 32 - snout;
+      const n = BADGE_NAVY;
+
+      // Hammer bar overlaps the snout so the head reads as one shape.
+      const hammer = spec.hammer
+        ? '<rect x="22" y="72" width="13" height="32" rx="6" fill="#eef5fb"/>' +
+          '<circle cx="28" cy="78" r="3" fill="' + n + '"/>' +
+          '<circle cx="28" cy="98" r="3" fill="' + n + '"/>'
+        : '';
+      const stripes = spec.stripes
+        ? [62, 76, 90, 104].map(x =>
+            '<path d="M ' + x + ',62 q 5,26 0,52" stroke="' + n + '" stroke-width="5" ' +
+            'fill="none" opacity="0.55" stroke-linecap="round"/>').join('')
+        : '';
+      const tips = spec.tips
+        ? '<path d="M 86,56 L 93,44 L 97,57 Z" fill="' + n + '"/>' +
+          '<path d="M 136,74 L 142,68 L 140,80 Z" fill="' + n + '"/>' +
+          '<path d="M 140,96 L 142,108 L 136,102 Z" fill="' + n + '"/>'
+        : '';
+
+      const svg =
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">' +
+        '<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0" stop-color="' + col + '"/><stop offset="1" stop-color="' + n + '"/>' +
+        '</linearGradient><clipPath id="c"><circle cx="80" cy="80" r="66"/></clipPath></defs>' +
+        '<circle cx="80" cy="80" r="76" fill="' + n + '"/>' +
+        '<circle cx="80" cy="80" r="71" fill="none" stroke="' + col + '" stroke-width="5" ' +
+          'stroke-dasharray="9 7" stroke-linecap="round"/>' +
+        '<circle cx="80" cy="80" r="66" fill="url(#g)"/>' +
+        '<g clip-path="url(#c)">' +
+        '<path d="M 0,118 q 20,-12 40,0 t 40,0 t 40,0 t 40,0 V 160 H 0 Z" fill="' + n + '" opacity="0.45"/>' +
+        '<path d="M ' + nose + ',88 C 44,' + (88 - ry + 2) + ' 66,' + (88 - ry - 2) + ' 88,' + (90 - ry) +
+          ' C 104,' + (92 - ry) + ' 114,80 122,88' +
+          ' C 114,96 104,102 88,' + (86 + ry) +
+          ' C 66,' + (90 + ry) + ' 44,' + (88 + ry - 2) + ' ' + nose + ',88 Z" fill="#eef5fb"/>' +
+        '<path d="M 80,' + (90 - ry) + ' L 93,' + (62 - ry) + ' L 101,' + (91 - ry) + ' Z" fill="#eef5fb"/>' +
+        '<path d="M 122,88 L 142,68 L 137,88 L 142,108 Z" fill="#eef5fb"/>' +
+        '<path d="M 74,' + (84 + ry) + ' L 64,' + (104 + ry) + ' L 88,' + (86 + ry) + ' Z" fill="#dce9f4"/>' +
+        hammer +
+        '<circle cx="' + (nose + 13) + '" cy="85" r="3.1" fill="' + n + '"/>' +
+        '<g stroke="#c3d6e6" stroke-width="2.2" stroke-linecap="round" fill="none">' +
+        '<path d="M ' + (nose + 26) + ',80 q 3,8 0,16"/>' +
+        '<path d="M ' + (nose + 33) + ',79 q 3,9 0,18"/>' +
+        '<path d="M ' + (nose + 40) + ',79 q 3,9 0,18"/></g>' +
+        stripes + tips +
+        '</g><circle cx="80" cy="80" r="66" fill="none" stroke="' + n + '" stroke-width="3"/></svg>';
+
+      const uri = 'data:image/svg+xml,' + encodeURIComponent(svg);
+      badgeCache[ck] = uri;
+      return uri;
+    }
+
+    function isHexColor(v) { return typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v); }
 
     const EVENTS = {
       buffs: { icon: '🧣', title: 'Drop Your Buffs', sub: 'New tribes. New alliances.' },
@@ -766,26 +970,78 @@
       return COMMITTED_TRIBES[String(name || '').trim().toLowerCase()] || '';
     }
 
+    /* Uploaded pictures are kept once in state.images and referred to as
+       'img:<id>'. Six periods sharing one picture then cost one copy, not six,
+       which matters because the whole state goes to the server on every score
+       and a browser only gives us a few megabytes of storage. */
+
+    function resolveImage(v) {
+      if (typeof v !== 'string') return '';
+      if (v.indexOf('img:') !== 0) return v;
+      const imgs = state && state.images;
+      return (imgs && imgs[v.slice(4)]) || '';
+    }
+
     function teamLogo(team) {
-      return (team && team.logo) || committedTribeLogo(team && team.name) || '';
+      if (!team) return '';
+      const own = resolveImage(team.logo);
+      if (own) return own;
+      const committed = committedTribeLogo(team.name);
+      if (committed) return committed;
+      return sharkBadge(team.badge, team.color);
     }
 
     function brandLogo() {
-      return state.brandLogo || SHARK_MEDIA.appLogo || '';
+      return resolveImage(state.brandLogo) || SHARK_MEDIA.appLogo || '';
     }
 
     function eventMedia(key) {
-      const own = state.eventMedia && state.eventMedia[key];
+      const own = resolveImage(state.eventMedia && state.eventMedia[key]);
       const committed = SHARK_MEDIA.events && SHARK_MEDIA.events[key];
       return own || committed || '';
+    }
+
+    // Every picture id still pointed at by something. Anything else is dropped
+    // on save, so clearing a logo actually reclaims the space.
+    function pruneImages() {
+      if (!state.images) { state.images = {}; return; }
+      const used = referencedImageIds();
+      Object.keys(state.images).forEach(id => { if (!used[id]) delete state.images[id]; });
+    }
+
+    function storeImage(dataUrl) {
+      if (!state.images) state.images = {};
+      // Same picture twice (one upload copied to every period) reuses one entry.
+      const existing = Object.keys(state.images).filter(id => state.images[id] === dataUrl)[0];
+      if (existing) return 'img:' + existing;
+      const id = 'i' + (++nextId).toString(36);
+      state.images[id] = dataUrl;
+      return 'img:' + id;
+    }
+
+    function referencedImageIds() {
+      const used = {};
+      const mark = v => {
+        if (typeof v === 'string' && v.indexOf('img:') === 0) used[v.slice(4)] = true;
+      };
+      mark(state.brandLogo);
+      Object.keys(state.eventMedia || {}).forEach(k => mark(state.eventMedia[k]));
+      (state.periods || []).forEach(p => (p.teams || []).forEach(t => mark(t.logo)));
+      return used;
     }
 
     let nextId = Date.now();
     function uid() { return ++nextId; }
 
+    function defaultBadgeFor(name, index) {
+      const preset = TRIBE_PRESETS.filter(p =>
+        String(p.name).toLowerCase() === String(name || '').trim().toLowerCase())[0];
+      return preset ? preset.badge : BADGE_KEYS[index % BADGE_KEYS.length];
+    }
+
     function makeTeams() {
       return TRIBE_PRESETS.map((p, i) => ({
-        id: i + 1, name: p.name, color: p.color, score: 0, icon: '🦈', logo: ''
+        id: i + 1, name: p.name, color: p.color, score: 0, icon: '🦈', logo: '', badge: p.badge
       }));
     }
 
@@ -806,6 +1062,7 @@
         version: 3,
         presets: [1, 2, 5, 15],
         brandLogo: '',
+        images: {},
         eventMedia: { buffs: '', tribal: '', immunity: '', idol: '', merge: '' },
         activePeriodId: periods[0].id,
         periods: periods
@@ -856,6 +1113,7 @@
         version: 3,
         presets: Array.isArray(s.presets) && s.presets.length === 4 ? s.presets.map(n => parseInt(n, 10) || 1) : base.presets,
         brandLogo: typeof s.brandLogo === 'string' ? s.brandLogo : '',
+        images: (s.images && typeof s.images === 'object' && !Array.isArray(s.images)) ? s.images : {},
         eventMedia: Object.assign({}, base.eventMedia, (s.eventMedia && typeof s.eventMedia === 'object') ? s.eventMedia : {}),
         activePeriodId: s.activePeriodId,
         periods: []
@@ -871,10 +1129,13 @@
           teams: (Array.isArray(p && p.teams) ? p.teams : []).map((t, j) => ({
             id: t && t.id != null ? t.id : j + 1,
             name: (t && typeof t.name === 'string') ? t.name : 'Tribe ' + (j + 1),
-            color: (t && t.color) ? t.color : (TRIBE_PRESETS[j % 6].color),
+            color: isHexColor(t && t.color) ? t.color : TRIBE_PRESETS[j % 6].color,
             score: Number.isFinite(t && t.score) ? t.score : 0,
             icon: (t && t.icon) ? t.icon : '🦈',
-            logo: (t && typeof t.logo === 'string') ? t.logo : ''
+            logo: (t && typeof t.logo === 'string') ? t.logo : '',
+            // Saves made before badges existed have no key: match on the name
+            // they were created with, then fall back to position.
+            badge: (t && BADGES[t.badge]) ? t.badge : defaultBadgeFor(t && t.name, j)
           })),
           history: Array.isArray(p && p.history) ? p.history : [],
           apex: Array.isArray(p && p.apex) ? p.apex.map(r => ({
@@ -905,6 +1166,7 @@
 
     function saveState(broadcast) {
       if (broadcast === undefined) broadcast = true;
+      pruneImages();
       let ok = true;
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -1095,7 +1357,8 @@
       const p = cur();
       const preset = TRIBE_PRESETS[p.teams.length % TRIBE_PRESETS.length];
       const id = p.teams.reduce((m, t) => Math.max(m, t.id), 0) + 1;
-      p.teams.push({ id: id, name: preset.name, color: preset.color, score: 0, icon: '🦈', logo: '' });
+      p.teams.push({ id: id, name: preset.name, color: preset.color, score: 0,
+                     icon: '🦈', logo: '', badge: preset.badge });
       saveState();
       renderAll();
     }
@@ -1191,15 +1454,18 @@
 
     // Uploaded pictures are shrunk before they are stored: localStorage holds only a few
     // megabytes, and a phone photo on its own would blow past that and break saving.
-    function uploadImage(input, apply) {
+    // kind 'logo' is a small round badge; 'full' is a picture that fills the TV.
+    // Shrinking on the way in keeps the saved file small enough to sync.
+    function uploadImage(input, apply, kind) {
       const file = input.files && input.files[0];
       input.value = '';
       if (!file) return;
+      const max = kind === 'full' ? 960 : 256;
+      const budget = kind === 'full' ? 900000 : 180000;
       const reader = new FileReader();
       reader.onload = function () {
         const img = new Image();
         img.onload = function () {
-          const max = 320;
           const scale = Math.min(1, max / Math.max(img.width, img.height));
           const canvas = document.createElement('canvas');
           canvas.width = Math.max(1, Math.round(img.width * scale));
@@ -1207,11 +1473,12 @@
           canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
           let out;
           try { out = canvas.toDataURL('image/png'); } catch (e) { out = String(reader.result); }
-          if (out.length > 700000) out = canvas.toDataURL('image/jpeg', 0.85);
-          apply(out);
+          if (out.length > budget) out = canvas.toDataURL('image/jpeg', 0.85);
+          if (out.length > budget) out = canvas.toDataURL('image/jpeg', 0.7);
+          apply(storeImage(out));
           renderMedia();
         };
-        img.onerror = function () { alert('That file could not be read as an image.'); };
+        img.onerror = function () { alert('That file could not be read as a picture.'); };
         img.src = String(reader.result);
       };
       reader.onerror = function () { alert('That file could not be read.'); };
@@ -1403,28 +1670,9 @@
       refreshThumb('brandThumb', brandLogo(), '🦈');
 
       const p = cur();
-      document.getElementById('tribeMediaBody').innerHTML = p.teams.map(t => {
-        const committed = committedTribeLogo(t.name);
-        let note = '';
-        if (isUpload(t.logo)) note = 'Uploaded picture in use';
-        else if (!t.logo && committed) note = 'Using ' + committed + ' from assets/media.js';
-        else if (t.logo && committed) note = 'Overriding assets/media.js on this computer';
-        return '<tr>' +
-          '<td class="thumb-cell">' + logoHtml('thumb', teamLogo(t), t.icon, 'thumb-team-' + t.id) + '</td>' +
-          '<td><strong>' + escapeHtml(t.name) + '</strong></td>' +
-          '<td class="path-cell"><input type="text" value="' + escapeHtml(isUpload(t.logo) ? '' : t.logo) + '" ' +
-            'placeholder="assets/logos/' + slug(t.name) + '.png" ' +
-            'oninput="setTeamLogo(' + t.id + ', this.value)" />' +
-            (note ? '<div class="lb-label" style="margin-top:4px">' + escapeHtml(note) + '</div>' : '') +
-          '</td>' +
-          '<td class="act-cell">' +
-            '<button class="tiny" onclick="document.getElementById(\'file-team-' + t.id + '\').click()">Upload…</button> ' +
-            '<button class="tiny danger-outline" onclick="clearTeamLogo(' + t.id + ')">Clear</button>' +
-            '<input type="file" id="file-team-' + t.id + '" accept="image/*" ' +
-              'onchange="uploadImage(this, function(v){ setTeamLogo(' + t.id + ', v); })" />' +
-          '</td>' +
-        '</tr>';
-      }).join('') || '<tr><td colspan="4" class="empty-note">No tribes in this period yet.</td></tr>';
+      const box = document.getElementById('tribeCards');
+      box.innerHTML = p.teams.map(t => tribeCardHtml(t)).join('') ||
+        '<div class="empty-note">No tribes in this period yet. Add one below.</div>';
 
       document.getElementById('eventMediaBody').innerHTML = Object.keys(EVENT_LABELS).map(key => {
         const own = state.eventMedia[key] || '';
@@ -1438,11 +1686,133 @@
             (note ? '<div class="lb-label" style="margin-top:4px">' + escapeHtml(note) + '</div>' : '') +
           '</td>' +
           '<td class="act-cell">' +
+            '<button class="tiny" onclick="document.getElementById(\'file-ev-' + key + '\').click()">Upload picture…</button> ' +
             '<button class="tiny" onclick="triggerEvent(\'' + key + '\')">Test</button> ' +
             '<button class="tiny danger-outline" onclick="clearEventMedia(\'' + key + '\')">Clear</button>' +
+            '<input type="file" id="file-ev-' + key + '" accept="image/*" ' +
+              'onchange="uploadImage(this, function(v){ setEventMedia(\'' + key + '\', v); }, \'full\')" />' +
           '</td>' +
         '</tr>';
       }).join('');
+    }
+
+    const SWATCHES = [
+      '#0ea5e9', '#2563eb', '#8b5cf6', '#d946ef', '#ec4899', '#ef4444',
+      '#f97316', '#f59e0b', '#84cc16', '#10b981', '#14b8a6', '#64748b'
+    ];
+
+    function tribeCardHtml(t) {
+      const logo = teamLogo(t);
+      const custom = resolveImage(t.logo);
+      const swatches = SWATCHES.map(c =>
+        '<button class="swatch' + (c.toLowerCase() === String(t.color).toLowerCase() ? ' on' : '') + '" ' +
+        'style="background:' + c + '" title="' + c + '" ' +
+        'onclick="setTeamColor(' + t.id + ', \'' + c + '\')"></button>').join('');
+
+      const badges = BADGE_KEYS.map(k =>
+        '<button class="badge-opt' + (t.badge === k && !custom ? ' on' : '') + '" ' +
+        'title="' + escapeHtml(BADGES[k].label) + '" ' +
+        'onclick="setTeamBadge(' + t.id + ', \'' + k + '\')">' +
+        '<img alt="" src="' + escapeHtml(sharkBadge(k, t.color)) + '" /></button>').join('');
+
+      return '<div class="tribe-card" style="border-top-color:' + escapeHtml(t.color) + '">' +
+        '<div class="tc-top">' +
+          '<button class="tc-logo" id="tc-logo-' + t.id + '" title="Upload a picture" ' +
+            'onclick="document.getElementById(\'file-team-' + t.id + '\').click()">' +
+            (logo ? '<img alt="" src="' + escapeHtml(logo) + '" />' : '🦈') +
+          '</button>' +
+          '<input class="tc-name" type="text" value="' + escapeHtml(t.name) + '" ' +
+            'aria-label="Tribe name" oninput="renameTeam(' + t.id + ', this.value)" />' +
+        '</div>' +
+
+        '<div class="tc-section">' +
+          '<div class="tc-label">Colour</div>' +
+          '<div class="swatches">' + swatches +
+            '<input class="swatch-custom" type="color" value="' + escapeHtml(t.color) + '" ' +
+              'title="Any other colour" ' +
+              'oninput="previewTeamColor(' + t.id + ', this.value)" ' +
+              'onchange="setTeamColor(' + t.id + ', this.value)" />' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="tc-section">' +
+          '<div class="tc-label">Badge</div>' +
+          '<div class="badge-picker">' + badges + '</div>' +
+        '</div>' +
+
+        '<div class="tc-actions">' +
+          '<button class="tiny" onclick="document.getElementById(\'file-team-' + t.id + '\').click()">Upload picture…</button>' +
+          (custom ? ' <button class="tiny danger-outline" onclick="clearTeamLogo(' + t.id + ')">Use badge instead</button>' : '') +
+          ' <button class="tiny danger-outline" onclick="removeTribe(' + t.id + ')">Delete tribe</button>' +
+          '<input type="file" id="file-team-' + t.id + '" accept="image/*" ' +
+            'onchange="uploadImage(this, function(v){ setTeamLogo(' + t.id + ', v); }, \'logo\')" />' +
+        '</div>' +
+
+        '<details class="advanced">' +
+          '<summary>Advanced: use a file already in the project</summary>' +
+          '<input type="text" value="' + escapeHtml(custom && isUpload(resolveImage(t.logo)) ? '' : (t.logo || '')) + '" ' +
+            'placeholder="assets/logos/' + slug(t.name) + '.png" ' +
+            'oninput="setTeamLogo(' + t.id + ', this.value)" />' +
+        '</details>' +
+      '</div>';
+    }
+
+    // The colour input fires on every drag step. Re-rendering mid-drag would
+    // tear the picker away from the cursor, so only the preview moves here and
+    // the save happens on change, when the picker closes.
+    function previewTeamColor(teamId, value) {
+      if (!isHexColor(value)) return;
+      const t = cur().teams.filter(x => x.id === teamId)[0];
+      if (!t) return;
+      t.color = value;
+      const card = document.getElementById('tc-logo-' + teamId);
+      if (card) {
+        card.closest('.tribe-card').style.borderTopColor = value;
+        const img = card.querySelector('img');
+        if (img && !resolveImage(t.logo)) img.src = sharkBadge(t.badge, value);
+      }
+      renderTeamScores();
+    }
+
+    function setTeamColor(teamId, value) {
+      if (!isHexColor(value)) return;
+      const t = cur().teams.filter(x => x.id === teamId)[0];
+      if (!t) return;
+      t.color = value;
+      saveState();
+      renderAllKeepingFocus();
+    }
+
+    function setTeamBadge(teamId, key) {
+      if (!BADGES[key]) return;
+      const t = cur().teams.filter(x => x.id === teamId)[0];
+      if (!t) return;
+      t.badge = key;
+      t.logo = '';           // picking a badge means dropping the uploaded picture
+      saveState();
+      renderAllKeepingFocus();
+    }
+
+    // Name, colour, badge and picture copied across by position. Scores, ids and
+    // history stay where they are: this changes how tribes look, never the game.
+    function copyLookToAllPeriods() {
+      const src = cur();
+      if (!src.teams.length) return;
+      if (!confirm('Give every period the same tribe names, colours and logos as ' +
+                   src.name + '?\n\nScores and history are not touched.')) return;
+      state.periods.forEach(p => {
+        if (p.id === src.id) return;
+        src.teams.forEach((s, i) => {
+          const t = p.teams[i];
+          if (!t) return;
+          t.name = s.name;
+          t.color = s.color;
+          t.badge = s.badge;
+          t.logo = s.logo;
+        });
+      });
+      saveState();
+      renderAll();
     }
 
     function refreshThumb(id, src, fallback) {
@@ -1494,8 +1864,10 @@
     function triggerEvent(key) {
       const base = EVENTS[key];
       if (!base) return;
-      const payload = { icon: base.icon, title: base.title, sub: base.sub, media: eventMedia(key) };
-      broadcastEvent(payload);
+      // Send the event's KEY, never the picture. An uploaded picture is a
+      // data URL hundreds of kilobytes long, and the realtime channel caps
+      // message size, so the TV would simply never receive the event.
+      broadcastEvent({ key: key, icon: base.icon, title: base.title, sub: base.sub });
     }
 
     // Reaches both the second window on this computer and her other signed-in devices.
@@ -1512,13 +1884,12 @@
       const choice = prompt('Which tribe won Immunity in ' + p.name + '? (Enter 1-' + p.teams.length + ')\n' + names);
       const idx = parseInt(choice, 10) - 1;
       if (idx >= 0 && idx < p.teams.length) {
-        const payload = {
+        broadcastEvent({
+          key: 'immunity',
           icon: '🛡️',
           title: 'Immunity Winner',
-          sub: p.teams[idx].name + ' are safe tonight!',
-          media: eventMedia('immunity')
-        };
-        broadcastEvent(payload);
+          sub: p.teams[idx].name + ' are safe tonight!'
+        });
       }
     }
 
@@ -1528,10 +1899,19 @@
       if (!payload) return;
       const mediaBox = document.getElementById('overlayMedia');
       mediaBox.innerHTML = '';
-      const src = payload.media || '';
+      // Each device looks its own picture up by key, so the message stays tiny
+      // and a device may even have a different picture set.
+      const src = payload.key ? eventMedia(payload.key) : (payload.media || '');
       const icon = document.getElementById('overlayIcon');
       icon.textContent = payload.icon || '';
-      icon.classList.toggle('hidden', !!src);
+      const overlay = document.getElementById('overlay');
+
+      // Clear any previous scene first, so Tribal followed by The Merge does
+      // not leave torches burning behind the wrong title.
+      clearTribalScene();
+      const wantsScene = payload.key === 'tribal' && !src;
+      if (wantsScene) buildTribalScene();
+      icon.classList.toggle('hidden', !!src || wantsScene);
 
       // Badge drops in at the top of every event. Restart the animation each
       // time, or firing two events in a row would show it already settled.
@@ -1548,9 +1928,16 @@
 
       // A missing or unplayable file must never leave a blank screen mid-lesson:
       // drop the dead element and put the emoji back.
+      // A Tribal Council with a broken file falls back to the drawn scene
+      // rather than a bare emoji.
       function mediaFailed(el) {
         el.remove();
-        icon.classList.remove('hidden');
+        if (payload.key === 'tribal') {
+          buildTribalScene();
+          icon.classList.add('hidden');
+        } else {
+          icon.classList.remove('hidden');
+        }
       }
 
       if (src) {
@@ -1577,11 +1964,41 @@
       }
       document.getElementById('overlayTitle').textContent = payload.title || '';
       document.getElementById('overlaySub').textContent = payload.sub || '';
-      document.getElementById('overlay').classList.add('show');
+      overlay.classList.add('show');
+    }
+
+    function buildTribalScene() {
+      const overlay = document.getElementById('overlay');
+      const scene = document.createElement('div');
+      scene.className = 'tribal-scene';
+      scene.id = 'tribalScene';
+      let html = '<div class="ground"></div>';
+      ['t1', 't2', 't3', 't4'].forEach(function (cls) {
+        html += '<div class="torch ' + cls + '">' +
+                  '<div class="pole"></div>' +
+                  '<div class="flame"></div>' +
+                  '<div class="flame core"></div>' +
+                '</div>';
+      });
+      for (let i = 0; i < 10; i++) {
+        html += '<div class="ember" style="left:' + (6 + i * 9.4).toFixed(1) + '%;' +
+                'animation-delay:' + (i * 0.27).toFixed(2) + 's"></div>';
+      }
+      scene.innerHTML = html;
+      overlay.insertBefore(scene, document.getElementById('overlayMedia'));
+      overlay.classList.add('tribal');
+    }
+
+    function clearTribalScene() {
+      const overlay = document.getElementById('overlay');
+      overlay.classList.remove('tribal');
+      const old = document.getElementById('tribalScene');
+      if (old) old.remove();
     }
 
     function dismissOverlay(broadcast) {
       document.getElementById('overlay').classList.remove('show');
+      clearTribalScene();
       const mediaBox = document.getElementById('overlayMedia');
       mediaBox.querySelectorAll('video').forEach(v => { try { v.pause(); } catch (e) {} });
       mediaBox.innerHTML = '';
