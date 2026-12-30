@@ -386,6 +386,14 @@
     body.tv-mode #tab-idols,
     body.tv-mode #tab-media { display: none !important; }
     body.tv-mode #tab-leaderboard { display: block !important; }
+    /* The TV is the thing wired to the speakers, so the music controls have to
+       be reachable there even though every other control is hidden. */
+    body.tv-mode .event-bar.music-bar {
+      display: flex !important;
+      padding: 6px 10px; margin-top: clamp(4px, 0.8vh, 10px); gap: 8px;
+    }
+    body.tv-mode .music-bar button { font-size: clamp(12px, 1.9vh, 17px); padding: 6px 12px; }
+    body.tv-mode .music-bar .event-bar-label { font-size: clamp(9px, 1.3vh, 12px); }
     /* TV sizing is tied to screen height so six tribes always fit on one screen —
        nobody is going to scroll a television. */
     body.tv-mode main { max-width: 1600px; padding: clamp(8px, 1.6vh, 22px) 24px; }
@@ -396,14 +404,14 @@
       gap: clamp(8px, 1.6vh, 18px);
     }
     body.tv-mode .lb-card {
-      padding: clamp(8px, 1.8vh, 26px) 16px;
-      border-top-width: 8px; gap: clamp(2px, 0.5vh, 6px);
+      padding: clamp(6px, 1.3vh, 22px) 16px;
+      border-top-width: 8px; gap: clamp(1px, 0.35vh, 5px);
     }
-    body.tv-mode .lb-score { font-size: clamp(32px, 9vh, 80px); }
-    body.tv-mode .lb-name { font-size: clamp(15px, 2.8vh, 25px); }
+    body.tv-mode .lb-score { font-size: clamp(30px, 7.8vh, 74px); }
+    body.tv-mode .lb-name { font-size: clamp(14px, 2.5vh, 23px); }
     body.tv-mode .tribe-logo-slot {
-      width: clamp(34px, 7vh, 80px); height: clamp(34px, 7vh, 80px);
-      font-size: clamp(16px, 3.4vh, 34px); margin-top: 0;
+      width: clamp(30px, 6vh, 72px); height: clamp(30px, 6vh, 72px);
+      font-size: clamp(15px, 3vh, 32px); margin-top: 0;
     }
 
     /* ---------- Customize: tribe cards ---------- */
@@ -667,6 +675,14 @@
         <button onclick="triggerEvent('idol')">🦷 Hidden Idol Played</button>
         <button onclick="triggerEvent('merge')">🌊 The Merge</button>
       </div>
+      <div class="event-bar music-bar">
+        <span class="event-bar-label">Music</span>
+        <button id="musicBtn" onclick="toggleTheme()">♪ Play theme</button>
+        <button id="musicRepeatBtn" class="tiny" onclick="toggleThemeRepeat()"
+                title="Keep the theme playing over and over">Repeat: off</button>
+        <span id="musicNote" class="lb-label"></span>
+      </div>
+      <audio id="themeAudio" preload="none"></audio>
       <div id="leaderboardGrid" class="leaderboard-grid"></div>
     </section>
 
@@ -758,6 +774,22 @@
           <button class="danger-outline" onclick="clearBrandLogo()">Clear</button>
           <input type="file" id="brandFile" accept="image/*" onchange="uploadImage(this, setBrandLogo)" />
         </div>
+      </div>
+
+      <div class="card">
+        <h2>Theme music</h2>
+        <p class="hint">Plays from the <strong>Music</strong> buttons on the Leaderboard. Put an
+          audio file in <code>assets/audio/</code> and give its path here, or paste a link.
+          Sound comes out of whichever device you press Play on, so press it on the one
+          plugged into the TV.</p>
+        <div class="row">
+          <input type="text" id="musicPath" placeholder="assets/audio/theme.mp3"
+                 style="flex:1;min-width:220px;padding:9px 11px;border:1px solid var(--border);border-radius:9px;font-family:inherit;font-size:14px;background:var(--bg);color:var(--text)"
+                 oninput="setThemeMusic(this.value)" />
+          <button onclick="toggleTheme()">Test</button>
+          <button class="danger-outline" onclick="clearThemeMusic()">Clear</button>
+        </div>
+        <div id="musicSourceNote" class="lb-label" style="margin-top:8px"></div>
       </div>
 
       <div class="card">
@@ -1063,6 +1095,8 @@
         presets: [1, 2, 5, 15],
         brandLogo: '',
         images: {},
+        themeMusic: '',
+        musicRepeat: false,
         eventMedia: { buffs: '', tribal: '', immunity: '', idol: '', merge: '' },
         activePeriodId: periods[0].id,
         periods: periods
@@ -1114,6 +1148,8 @@
         presets: Array.isArray(s.presets) && s.presets.length === 4 ? s.presets.map(n => parseInt(n, 10) || 1) : base.presets,
         brandLogo: typeof s.brandLogo === 'string' ? s.brandLogo : '',
         images: (s.images && typeof s.images === 'object' && !Array.isArray(s.images)) ? s.images : {},
+        themeMusic: typeof s.themeMusic === 'string' ? s.themeMusic : '',
+        musicRepeat: !!s.musicRepeat,
         eventMedia: Object.assign({}, base.eventMedia, (s.eventMedia && typeof s.eventMedia === 'object') ? s.eventMedia : {}),
         activePeriodId: s.activePeriodId,
         periods: []
@@ -1669,6 +1705,10 @@
       }
       refreshThumb('brandThumb', brandLogo(), '🦈');
 
+      const musicPath = document.getElementById('musicPath');
+      if (musicPath && document.activeElement !== musicPath) musicPath.value = state.themeMusic || '';
+      renderMusicSource();
+
       const p = cur();
       const box = document.getElementById('tribeCards');
       box.innerHTML = p.teams.map(t => tribeCardHtml(t)).join('') ||
@@ -1842,6 +1882,7 @@
       renderTeams();
       renderTables();
       renderMedia();
+      renderMusic();
     }
 
     /* ---------- TV mode ---------- */
@@ -1965,6 +2006,87 @@
       document.getElementById('overlayTitle').textContent = payload.title || '';
       document.getElementById('overlaySub').textContent = payload.sub || '';
       overlay.classList.add('show');
+    }
+
+    /* ---------- Theme music ----------
+       Plays on the device the button is pressed on. Browsers only allow sound
+       that a real tap started, so a second screen cannot be made to play it
+       remotely: press it on whichever device is wired to the speakers. */
+
+    function setThemeMusic(v) {
+      state.themeMusic = String(v || '').trim();
+      saveState();
+      renderMusic();
+      renderMusicSource();
+    }
+
+    function clearThemeMusic() {
+      const a = themeEl();
+      if (a && !a.paused) { a.pause(); a.currentTime = 0; }
+      state.themeMusic = '';
+      saveState();
+      renderMedia();
+      renderMusic();
+    }
+
+    function renderMusicSource() {
+      const el = document.getElementById('musicSourceNote');
+      if (!el) return;
+      const committed = SHARK_MEDIA.themeMusic || '';
+      el.textContent = state.themeMusic
+        ? 'Using the file you set here.'
+        : (committed ? 'Using ' + committed + ' from the project.' : 'No music file set yet.');
+    }
+
+    function themeTrack() {
+      return state.themeMusic || SHARK_MEDIA.themeMusic || '';
+    }
+
+    function themeEl() { return document.getElementById('themeAudio'); }
+
+    function toggleTheme() {
+      const a = themeEl();
+      const src = themeTrack();
+      const note = document.getElementById('musicNote');
+      if (!a) return;
+      if (!src) {
+        note.textContent = 'No music file set — add one under Customize.';
+        return;
+      }
+      if (!a.paused) { a.pause(); a.currentTime = 0; renderMusic(); return; }
+      if (a.getAttribute('src') !== src) a.setAttribute('src', src);
+      a.loop = !!state.musicRepeat;
+      note.textContent = '';
+      a.onended = renderMusic;
+      a.onerror = function () {
+        note.textContent = 'That music file could not be played.';
+        renderMusic();
+      };
+      const go = a.play();
+      if (go && go.catch) {
+        go.catch(function () { note.textContent = 'The browser blocked the sound — tap the button again.'; });
+      }
+      renderMusic();
+    }
+
+    function toggleThemeRepeat() {
+      state.musicRepeat = !state.musicRepeat;
+      const a = themeEl();
+      if (a) a.loop = !!state.musicRepeat;   // takes effect on a track already playing
+      saveState();
+      renderMusic();
+    }
+
+    function renderMusic() {
+      const a = themeEl();
+      const btn = document.getElementById('musicBtn');
+      const rep = document.getElementById('musicRepeatBtn');
+      if (!a || !btn || !rep) return;
+      const playing = !a.paused && !a.ended;
+      btn.textContent = playing ? '\u25a0 Stop theme' : '\u266a Play theme';
+      btn.classList.toggle('primary', playing);
+      rep.textContent = state.musicRepeat ? 'Repeat: on' : 'Repeat: off';
+      rep.classList.toggle('primary', !!state.musicRepeat);
     }
 
     function buildTribalScene() {

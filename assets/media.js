@@ -33,6 +33,9 @@ window.SHARK_MEDIA = {
     'Blacktips':    ''
   },
 
+  /* Theme music for the Music buttons on the Leaderboard. */
+  themeMusic: 'assets/audio/theme.mp3',
+
   /* Full-screen video or image for each TV Event button.
      Videos go in assets/video/ , e.g. 'assets/video/tribal-council.mp4'  */
   events: {
